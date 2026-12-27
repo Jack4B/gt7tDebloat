@@ -17,6 +17,9 @@ data class ChangePlan(val operations: List<PlannedOperation>, val skipped: List<
     /** Zaawansowane i eksperckie zmiany wymagają osobnego potwierdzenia. */
     val needsAcknowledgement: Boolean
         get() = operations.any { it.action.restrictive && (it.risk == null || it.risk >= Risk.ADVANCED) }
+
+    /** Plan bez pakietów, które użytkownik odznaczył w podglądzie. */
+    fun without(excluded: Set<PackageName>): ChangePlan = copy(operations = operations.filterNot { it.pkg in excluded })
 }
 
 /** Buduje podgląd. [SessionEngine][io.github.jack4b.lekkos.core.engine.SessionEngine] i tak sprawdzi wszystko ponownie. */
@@ -34,6 +37,8 @@ object ChangePlanner {
             val decision = BootloopGuard.evaluate(action, item.pkg, catalog?.get(item.name), guard)
             when {
                 decision is GuardDecision.Denied -> null.also { skipped += SkippedPackage(item.name, item.label, decision.reason) }
+                action == ActionType.FREEZE && item.freezeBlocked && item.pkg.state == PackageState.ENABLED ->
+                    null.also { skipped += SkippedPackage(item.name, item.label, ProtectionReason.FIRMWARE_LOCKED) }
                 isDone(item, action) -> null.also { skipped += SkippedPackage(item.name, item.label, null) }
                 else -> OperationFactory.create(action, item.name, item.label, item.risk, sdk, item.policy)
             }

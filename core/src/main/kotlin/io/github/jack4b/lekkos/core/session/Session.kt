@@ -19,7 +19,9 @@ data class OperationResult(
     val status: OutcomeStatus,
     val protection: ProtectionReason? = null,
     val commands: List<CommandLog> = emptyList(),
-)
+) {
+    val isFreezeBlocked: Boolean get() = action == ActionType.FREEZE && status == OutcomeStatus.BLOCKED_BY_FIRMWARE
+}
 
 @Serializable
 data class SessionRecord(
@@ -33,4 +35,7 @@ data class SessionRecord(
 ) {
     val succeeded: Int get() = results.count { it.status.isGood }
     val failed: Int get() = results.size - succeeded
+
+    /** Pakiety, których zamrożenie odrzucił producent. */
+    fun freezeBlocked(): Set<PackageName> = results.filter { it.isFreezeBlocked }.mapTo(LinkedHashSet()) { it.pkg }
 }

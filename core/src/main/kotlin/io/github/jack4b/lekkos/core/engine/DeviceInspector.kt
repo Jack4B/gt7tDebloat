@@ -24,6 +24,7 @@ import io.github.jack4b.lekkos.core.parse.MemInfoParser
 import io.github.jack4b.lekkos.core.parse.PackageDetails
 import io.github.jack4b.lekkos.core.parse.PmParser
 import io.github.jack4b.lekkos.core.parse.PolicyParser
+import io.github.jack4b.lekkos.core.parse.UsageParser
 import io.github.jack4b.lekkos.core.parse.PowerParser
 import io.github.jack4b.lekkos.core.parse.ProcessAttribution
 import io.github.jack4b.lekkos.core.platform.PlatformRegistry
@@ -164,6 +165,8 @@ class DeviceInspector(
         val missing = policies.missing.toMutableSet()
         val dozeState = read(ShellCommand.deviceIdle(), MetricSource.DOZE, missing, DeviceIdleParser::parseState)
 
+        val usage = read(ShellCommand.usageStats(), MetricSource.USAGE, missing, UsageParser::parseForegroundSeconds)
+
         onStep(ScanStep.ALARMS)
         val wakeups = read(ShellCommand.alarms(), MetricSource.ALARMS, missing, AlarmParser::parseWakeups)
         val uptimeMs = host.uptimeMs()
@@ -213,7 +216,7 @@ class DeviceInspector(
                 backgroundPowerMah = if (sole) power[pkg.uid]?.backgroundMah else null,
                 wakelocks = if (sole) wakelocks?.let { it[pkg.uid] ?: 0 } else null,
             )
-            audit(pkg, catalog, guard, metrics, policies)
+            audit(pkg, catalog, guard, metrics, policies).copy(inUse = isInUse(pkg.name, usage, policies))
         }
         return AuditReport(
             id = id,
@@ -230,6 +233,14 @@ class DeviceInspector(
         )
     }
 
+    /** Bez czasu używania zostaje kubełek App Standby: myli się częściej, ale najwyżej odznaczy za dużo. */
+    private fun isInUse(pkg: PackageName, usage: Map<PackageName, Long>?, policies: Policies): Boolean =
+        if (usage != null) {
+            (usage[pkg] ?: 0L) >= MIN_USE_SECONDS
+        } else {
+            policies.buckets[pkg] in setOf(StandbyBucket.ACTIVE, StandbyBucket.WORKING_SET, StandbyBucket.FREQUENT)
+        }
+
     private suspend fun audit(
         pkg: InstalledPackage,
         catalog: Catalog?,
@@ -240,7 +251,7 @@ class DeviceInspector(
         val entry = catalog?.get(pkg.name)
         return PackageAudit(
             pkg = pkg,
-            label = host.label(pkg.name) ?: entry?.name ?: pkg.name.value,
+            label = host.label(pkg.name)?.takeUnless(::isClassName) ?: entry?.name ?: pkg.name.value,
             category = entry?.category ?: Category.UNKNOWN,
             risk = entry?.risk,
             metrics = metrics,
@@ -273,7 +284,13 @@ class DeviceInspector(
         return stdout
     }
 
+    /** Pakiety bez nazwy zgłaszają Androidowi nazwę klasy, np. `com.android.x.XApplication`. */
+    private fun isClassName(label: String) = ' ' !in label && label.count { it == '.' } >= 2
+
     private companion object {
+        /** Krótsze otwarcie to raczej przypadek niż używanie. */
+        const val MIN_USE_SECONDS = 60L
+
         const val MIN_PACKAGES = 20
 
         /** Tuż po starcie dzielenie przez minuty dawałoby absurdalne tempo wybudzeń. */

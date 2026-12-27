@@ -10,6 +10,7 @@ import io.github.jack4b.lekkos.SessionState
 import io.github.jack4b.lekkos.core.analysis.PackageAudit
 import io.github.jack4b.lekkos.core.engine.ScanException
 import io.github.jack4b.lekkos.core.engine.SessionProgress
+import io.github.jack4b.lekkos.core.model.PackageName
 import io.github.jack4b.lekkos.core.model.Risk
 import io.github.jack4b.lekkos.core.platform.PlatformRegistry
 import io.github.jack4b.lekkos.core.session.ActionType
@@ -27,6 +28,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 /** Arkusz podglądu: jedyne miejsce, z którego ruszają zmiany zbiorcze i przywracanie. */
@@ -34,8 +36,21 @@ sealed interface PlanState {
     data object Hidden : PlanState
     data object Building : PlanState
 
-    /** [action] istnieje tylko przy sprzątaniu i daje się przełączyć w podglądzie. */
-    data class Preview(val kind: SessionKind, val description: String, val plan: ChangePlan, val action: ActionType?) : PlanState
+    /**
+     * [action] istnieje tylko przy sprzątaniu i daje się przełączyć w podglądzie.
+     * [used] to aplikacje, które profil zostawił odznaczone, bo właściciel ich używa.
+     */
+    data class Preview(
+        val kind: SessionKind,
+        val description: String,
+        val plan: ChangePlan,
+        val action: ActionType?,
+        val used: Set<PackageName> = emptySet(),
+        val excluded: Set<PackageName> = used,
+    ) : PlanState {
+        val selected: ChangePlan get() = plan.without(excluded)
+    }
+
     data class Running(val progress: SessionProgress) : PlanState
     data class Result(val record: SessionRecord) : PlanState
     data class Failed(val reason: Failure) : PlanState
@@ -91,11 +106,39 @@ class PlanViewModel(private val graph: AppGraph) : ViewModel() {
         Sheet.Preview(PlanState.Preview(SessionKind.BATCH, description, change(items, action), action), items)
     }
 
+    /** Profil wybiera za użytkownika, więc aplikacje w użyciu zostawia odznaczone. */
+    fun previewProfile(items: List<PackageAudit>, description: String) = build {
+        val used = items.filter { it.inUse }.mapTo(HashSet()) { it.name }
+        Sheet.Preview(
+            PlanState.Preview(SessionKind.BATCH, description, change(items, ActionType.FREEZE), ActionType.FREEZE, used),
+            items,
+        )
+    }
+
+    /** Dla pakietów, których producent nie dał zamrozić, zostaje ograniczenie w tle. */
+    fun previewRestrictBlocked(record: SessionRecord, description: String) {
+        val blocked = record.freezeBlocked()
+        previewChange(
+            graph.audits.latest.value?.packages.orEmpty().filter { it.name in blocked },
+            description,
+            ActionType.RESTRICT_BACKGROUND,
+        )
+    }
+
+    fun toggle(pkg: PackageName) = sheet.update { current ->
+        if (current !is Sheet.Preview) return@update current
+        val excluded = current.state.excluded
+        current.copy(state = current.state.copy(excluded = if (pkg in excluded) excluded - pkg else excluded + pkg))
+    }
+
     fun switchAction(action: ActionType) {
-        val current = sheet.value as? Sheet.Preview ?: return
+        val items = (sheet.value as? Sheet.Preview ?: return).items
         viewModelScope.launch {
-            val next = current.state.copy(plan = change(current.items, action), action = action)
-            sheet.compareAndSet(current, current.copy(state = next))
+            val plan = change(items, action)
+            sheet.update { current ->
+                if (current !is Sheet.Preview || current.items != items) return@update current
+                current.copy(state = current.state.copy(plan = plan, action = action))
+            }
         }
     }
 
@@ -150,9 +193,10 @@ class PlanViewModel(private val graph: AppGraph) : ViewModel() {
 
     fun confirm() {
         val preview = (sheet.value as? Sheet.Preview)?.state ?: return
-        if (preview.plan.operations.isEmpty()) return
+        val operations = preview.selected.operations
+        if (operations.isEmpty()) return
         sheet.value = Sheet.Session
-        graph.sessions.execute(preview.plan.operations, preview.kind, preview.description)
+        graph.sessions.execute(operations, preview.kind, preview.description)
     }
 
     /** Pojedyncza, łatwo odwracalna zmiana: bez arkusza, za to z „Cofnij” w Snackbarze. */

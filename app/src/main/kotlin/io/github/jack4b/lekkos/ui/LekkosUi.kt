@@ -166,7 +166,7 @@ fun LekkosUi(graph: AppGraph, model: AppViewModel, state: AppState) {
                         onScan = model::scan,
                         onSetup = { stack.open(SetupKey) },
                         onBackups = { stack.openTab(Tab.SAFETY) },
-                        onProfile = { profile, items -> plan.previewChange(items, resources.getString(profileName(profile))) },
+                        onProfile = { profile, items -> plan.previewProfile(items, resources.getString(profileName(profile))) },
                         onPackage = { opened = it.name.value },
                         onShowAll = {
                             debloat.setFilter(PackageFilter.RECOMMENDED)
@@ -229,6 +229,7 @@ fun LekkosUi(graph: AppGraph, model: AppViewModel, state: AppState) {
                     val reports: ReportsViewModel = viewModel { ReportsViewModel(graph.audits, graph.history) }
                     val shown by reports.state.collectAsStateWithLifecycle()
                     val undoText = stringResource(R.string.undo)
+    val restrictText = stringResource(R.string.plan_restrict_blocked)
                     SessionScreen(
                         session = shown.sessions.firstOrNull { it.id == key.id },
                         onBack = stack::back,
@@ -262,16 +263,19 @@ fun LekkosUi(graph: AppGraph, model: AppViewModel, state: AppState) {
     }
 
     val undoText = stringResource(R.string.undo)
+    val restrictText = stringResource(R.string.plan_restrict_blocked)
     PlanSheet(
         state = planState,
         unlock = unlockTexts(state.platform),
         describe = { pkg -> state.catalog?.get(pkg)?.let { if (lang == Lang.PL) it.descriptionPl else it.descriptionEn } },
         onSwitch = plan::switchAction,
+        onToggle = plan::toggle,
         onConfirm = {
             debloat.clearSelection()
             plan.confirm()
         },
         onUndo = { plan.undo(it, undoText) },
+        onRestrictBlocked = { plan.previewRestrictBlocked(it, restrictText) },
         onSetup = {
             plan.dismiss()
             stack.open(SetupKey)

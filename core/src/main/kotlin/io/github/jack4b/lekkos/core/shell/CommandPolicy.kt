@@ -43,7 +43,7 @@ object CommandPolicy {
         template("dumpsys -t 40 batterystats -c"),
         template("dumpsys -t 40 batterystats --charged"),
         template("dumpsys -t 70 meminfo"),
-        template("dumpsys", Token.OneOf(setOf("power", "deviceidle", "alarm", "jobscheduler", "cpuinfo"))),
+        template("dumpsys", Token.OneOf(setOf("power", "deviceidle", "alarm", "jobscheduler", "cpuinfo", "usagestats"))),
         template("dumpsys deviceidle whitelist"),
         template("am get-standby-bucket --user 0"),
         template("am get-standby-bucket --user 0", pkg),

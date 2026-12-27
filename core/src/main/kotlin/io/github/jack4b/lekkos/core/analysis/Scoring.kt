@@ -62,7 +62,7 @@ object Summarizer {
         val bloat = packages.filter { it.isActiveBloat }
         fun <T> unless(source: MetricSource, value: () -> T): T? = if (source in missing) null else value()
         // Zliczamy tylko pakiety z bazy: wyłączone fabrycznie overlaye nie są zasługą sprzątania.
-        val known = packages.filter { it.known && it.pkg.system }
+        val known = packages.filter { it.known }
         return AuditSummary(
             activeBloat = bloat.size,
             frozen = known.count { it.pkg.state == PackageState.DISABLED },

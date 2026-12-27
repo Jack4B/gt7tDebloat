@@ -12,7 +12,7 @@ import io.github.jack4b.lekkos.core.safety.ProtectionReason
 import kotlinx.serialization.Serializable
 
 @Serializable
-enum class MetricSource { BATTERY, WAKELOCKS, DOZE, ALARMS, JOBS, MEMORY, CPU, STANDBY, APPOPS }
+enum class MetricSource { BATTERY, WAKELOCKS, DOZE, ALARMS, JOBS, MEMORY, CPU, STANDBY, APPOPS, USAGE }
 
 @Serializable
 data class PackageAudit(
@@ -24,6 +24,10 @@ data class PackageAudit(
     val policy: BackgroundPolicy,
     val impact: Int,
     val protection: ProtectionReason?,
+    /** Właściciel naprawdę otwiera tę aplikację. Profile jej nie zaznaczają, choćby była na liście zbędnych. */
+    val inUse: Boolean = false,
+    /** Producent odrzucił zamrożenie w tej kompilacji systemu, więc nie ma sensu próbować ponownie. */
+    val freezeBlocked: Boolean = false,
 ) {
     val name: PackageName get() = pkg.name
     val known: Boolean get() = risk != null

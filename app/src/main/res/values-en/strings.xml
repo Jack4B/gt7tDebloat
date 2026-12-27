@@ -155,11 +155,14 @@
     <string name="plan_body">Nothing has changed yet. LekkOS saves a backup before the first command, so everything can be undone.</string>
     <string name="plan_body_art">Compiles system app code based on how you use it. Usually takes a few minutes and changes no settings.</string>
     <string name="plan_freeze">Freeze</string>
-    <string name="plan_uninstall">Uninstall</string>
+    <string name="plan_uninstall">Remove</string>
     <string name="plan_restrict">Background only</string>
     <string name="plan_freeze_hint">The app stops running and keeps its data. Easiest to undo, so it’s the default.</string>
     <string name="plan_uninstall_hint">Removed for your user, the system keeps a copy. An OTA update may bring it back.</string>
     <string name="plan_restrict_hint">The app works when opened but doesn’t run in the background.</string>
+    <string name="plan_used">You use these apps</string>
+    <string name="plan_used_hint">So they are not selected. Pick only the ones you want to give up.</string>
+    <string name="plan_restrict_blocked">Background limits</string>
     <string name="plan_skipped">Skipped</string>
     <string name="plan_already">No change, already in this state</string>
     <string name="plan_acknowledge">I understand this turns off the features described for these packages</string>
@@ -173,7 +176,7 @@
     <string name="plan_result_ok">Done</string>
     <string name="plan_result_partial">Partly done</string>
     <string name="plan_result_failed">Didn’t work</string>
-    <string name="plan_result_undo">Undo everything</string>
+    <string name="plan_result_undo">Undo</string>
     <string name="plan_result_undo_failed">Not everything could be undone. Open Backups and restore the baseline.</string>
     <string name="plan_result_firmware">The manufacturer blocks these packages in this system version. You can still limit them in the background.</string>
     <string name="plan_result_reboot">Reboot the phone and check that everything works before changing more.</string>

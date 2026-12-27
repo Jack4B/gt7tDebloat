@@ -1,5 +1,6 @@
 package io.github.jack4b.lekkos.ui.debloat
 
+import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -114,6 +115,7 @@ fun PackageDetailsContent(
             }
             Text(description(item, entry), style = MaterialTheme.typography.bodyLarge)
             item.protection?.let { ReasonRow(R.drawable.ic_lock, texts.protection(it)) }
+            if (item.freezeBlocked) ReasonRow(R.drawable.ic_lock, texts.protection(ProtectionReason.FIRMWARE_LOCKED))
             if (item.policy.dozeWhitelisted) ReasonRow(R.drawable.ic_bedtime, stringResource(R.string.details_doze))
             if (details?.startsOnBoot == true) ReasonRow(R.drawable.ic_bolt, stringResource(R.string.details_boot))
 
@@ -190,11 +192,21 @@ private fun bucket(value: StandbyBucket): Int = when (value) {
     StandbyBucket.NEVER -> R.string.bucket_never
 }
 
-/** Główna akcja karty: zamrożenie albo powrót do działania. */
+private fun backgroundAction(item: PackageAudit): ActionType =
+    if (item.policy.backgroundRestricted) ActionType.ALLOW_BACKGROUND else ActionType.RESTRICT_BACKGROUND
+
+/** Główna akcja karty: zamrożenie (albo ograniczenie, gdy producent je blokuje) lub powrót do działania. */
 private fun mainAction(item: PackageAudit): ActionType = when (item.pkg.state) {
-    PackageState.ENABLED -> ActionType.FREEZE
+    PackageState.ENABLED -> if (item.freezeBlocked) backgroundAction(item) else ActionType.FREEZE
     PackageState.DISABLED -> ActionType.UNFREEZE
     PackageState.NOT_INSTALLED -> ActionType.REINSTALL
+}
+
+@DrawableRes
+private fun mainIcon(action: ActionType): Int = when (action) {
+    ActionType.FREEZE -> R.drawable.ic_ac_unit
+    ActionType.RESTRICT_BACKGROUND -> R.drawable.ic_bedtime
+    else -> R.drawable.ic_undo
 }
 
 @Composable
@@ -228,15 +240,18 @@ private fun Actions(item: PackageAudit, canChange: Boolean, onAction: (ActionTyp
         if (free || !active) {
             val main = mainAction(item)
             Button(onClick = { run(main) }, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) {
-                AppSymbol(if (active) R.drawable.ic_ac_unit else R.drawable.ic_undo, Modifier.padding(end = 8.dp), size = 20.dp)
+                AppSymbol(mainIcon(main), Modifier.padding(end = 8.dp), size = 20.dp)
                 Text(texts.action(main))
             }
         }
         if (free && active) {
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                val background = if (item.policy.backgroundRestricted) ActionType.ALLOW_BACKGROUND else ActionType.RESTRICT_BACKGROUND
-                FilledTonalButton(onClick = { run(background) }, modifier = Modifier.weight(1f).heightIn(min = 48.dp)) {
-                    Text(texts.action(background))
+            // Przy dużej czcionce przyciski przechodzą do osobnych rzędów zamiast łamać napisy.
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                val background = backgroundAction(item)
+                if (!item.freezeBlocked) {
+                    FilledTonalButton(onClick = { run(background) }, modifier = Modifier.weight(1f).heightIn(min = 48.dp)) {
+                        Text(texts.action(background))
+                    }
                 }
                 if (item.pkg.system && item.known) {
                     OutlinedButton(onClick = { run(ActionType.UNINSTALL) }, modifier = Modifier.weight(1f).heightIn(min = 48.dp)) {

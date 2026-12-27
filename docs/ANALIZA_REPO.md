@@ -41,3 +41,15 @@ Do tego dochodzi ochrona zależna od telefonu: aktywny launcher, klawiatura, tel
 usługi dostępności, administratorzy urządzenia, nakładki RRO oraz nieznane pakiety z UID systemu.
 Łańcuch widżetów ColorOS 17 (`com.oplus.pantanal.ums`, `com.oplus.metis`, `com.oplus.obrain`,
 `com.coloros.assistantscreen` i pokrewne) ma poziom „Ekspert” i nie wchodzi do żadnego profilu.
+
+## Obserwacje z prawdziwego GT 7T
+
+RMX5085, ColorOS 17.0.0.110 (EX01), raport z 27 grudnia 2026. Profil Zalecany: 48 z 52 pakietów zamrożonych.
+
+Te pakiety system odmawia zamrozić (`new state: default`). Aplikacja zapamiętuje taką blokadę do
+następnej kompilacji systemu i proponuje ograniczenie w tle:
+
+- `com.tencent.soter.soterserver`
+- `com.nearme.instant.platform`
+- `com.oplus.olc`
+- `com.oplus.gleanerservice`

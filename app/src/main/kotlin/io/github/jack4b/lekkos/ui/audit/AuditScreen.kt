@@ -350,9 +350,11 @@ private fun Profiles(state: AppState, onProfile: (Profile, List<PackageAudit>) -
         Profile.entries.forEach { profile ->
             val look = look(profile)
             val items = state.profilePackages(profile)
+            // Tyle będzie zaznaczone w podglądzie: bez aplikacji w użyciu i bez zablokowanych przez producenta.
+            val count = items.count { !it.inUse && !it.freezeBlocked }
             Card(
                 onClick = { onProfile(profile, items) },
-                enabled = items.isNotEmpty(),
+                enabled = count > 0,
                 shape = MaterialTheme.shapes.extraLarge,
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
                 modifier = Modifier.width(184.dp),
@@ -368,10 +370,10 @@ private fun Profiles(state: AppState, onProfile: (Profile, List<PackageAudit>) -
                         modifier = Modifier.heightIn(min = 48.dp),
                     )
                     Text(
-                        if (items.isEmpty()) {
+                        if (count == 0) {
                             stringResource(R.string.profile_empty)
                         } else {
-                            pluralStringResource(R.plurals.profile_count, items.size, items.size)
+                            pluralStringResource(R.plurals.profile_count, count, count)
                         },
                         style = MaterialTheme.typography.labelLarge,
                     )

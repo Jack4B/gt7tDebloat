@@ -47,6 +47,7 @@ class ShellCommand private constructor(
         fun jobs() = of(DUMP, "dumpsys", "jobscheduler")
         fun memInfo() = of(75_000L, "dumpsys", "-t", "70", "meminfo")
         fun cpuInfo() = of(DUMP, "dumpsys", "cpuinfo")
+        fun usageStats() = of(DUMP, "dumpsys", "usagestats")
         fun allStandbyBuckets() = of(QUICK, "am", "get-standby-bucket", "--user", "0")
         fun standbyBucket(pkg: PackageName) = of(QUICK, "am", "get-standby-bucket", "--user", "0", pkg.value)
         fun backgroundRestrictedPackages() =

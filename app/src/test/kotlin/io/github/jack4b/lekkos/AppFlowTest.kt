@@ -5,13 +5,16 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasScrollToNodeAction
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isToggleable
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
@@ -42,6 +45,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 
@@ -132,14 +136,14 @@ class AppFlowTest {
         shot("03-podglad")
 
         runPlan()
-        waitFor("Cofnij wszystko")
+        waitFor("Udane:", substring = true)
         shot("04-wynik")
         val frozen = phone.frozen()
         assertTrue("com.opos.ads" in frozen)
         assertTrue("com.facebook.system" in frozen)
         assertEquals("Bez pakietów krytycznych", PackageState.ENABLED, phone.state("com.oplus.appplatform"))
 
-        tap("Cofnij wszystko")
+        tap("Cofnij")
         waitFor("Cofnięto")
         assertTrue(phone.frozen().isEmpty())
     }
@@ -190,6 +194,41 @@ class AppFlowTest {
         shot("08-czesciowo")
     }
 
+    /** Przypadek z prawdziwego GT 7T: Spotify w użyciu i pakiet, którego ColorOS nie daje zamrozić. */
+    @Test
+    @Config(qualifiers = "pl-w360dp-h800dp-xxhdpi")
+    fun `aplikacja w uzyciu zostaje, a zablokowana mozna ograniczyc w tle`() {
+        RuntimeEnvironment.setFontScale(1.3f)
+        phone.app("com.spotify.music", uid = 10_450)
+        phone.usage["com.spotify.music"] = "41:10:05"
+        phone.firmwareLocked += "com.opos.ads"
+        launch()
+        scan()
+        shot("21-audyt-duza-czcionka")
+        openProfile("Zalecany")
+        waitFor("pm disable-user --user 0 com.opos.ads")
+        compose.onAllNodes(hasScrollToNodeAction()).onLast().performScrollToNode(hasText("Spotify"))
+        compose.onNode(hasText("Spotify") and isToggleable()).assertIsOff()
+        shot("22-w-uzyciu")
+        runPlan()
+        waitFor("Zrobione częściowo")
+        shot("23-czesciowo-duza-czcionka")
+        assertEquals(PackageState.ENABLED, phone.state("com.spotify.music"))
+
+        tap("Ogranicz 1 pakiet")
+        waitFor("Podgląd zmian")
+        tap("Ogranicz 1 pakiet")
+        waitFor("Udane: 1, nieudane: 0")
+        assertEquals(setOf("com.opos.ads"), phone.restricted.toSet())
+        tap("Gotowe")
+        tap("Debloat")
+        waitFor("Szukaj we wszystkich pakietach")
+        compose.onNode(hasSetTextAction()).performTextInput("com.opos")
+        tap("OPPO Ads")
+        waitFor("Komenda")
+        shot("24-szczegoly-duza-czcionka")
+    }
+
     @Test
     fun `monitorowanie uprawnien wykrywane jest przed pierwsza zmiana`() {
         phone.permissionMonitoring = true
@@ -219,7 +258,7 @@ class AppFlowTest {
         shot("12-audyt-amoled")
         openProfile("Zalecany")
         runPlan()
-        waitFor("Cofnij wszystko")
+        waitFor("Udane:", substring = true)
         tap("Gotowe")
         // Automatyczny skan po sesji daje „Po” do porównania.
         compose.waitUntil(15_000) {

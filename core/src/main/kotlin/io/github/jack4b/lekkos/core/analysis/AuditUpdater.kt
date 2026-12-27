@@ -9,12 +9,28 @@ import io.github.jack4b.lekkos.core.session.SessionRecord
 /** Nanosi potwierdzone wyniki sesji na ostatni audyt, żeby ekran nie czekał na pełny skan. */
 object AuditUpdater {
     fun apply(report: AuditReport, session: SessionRecord): AuditReport {
-        val changes = session.results.filter { it.status.isGood }.groupBy { it.pkg }
-        if (changes.isEmpty()) return report
+        val changes = session.results.groupBy { it.pkg }
         val packages = report.packages.map { item ->
-            changes[item.name].orEmpty().fold(item) { current, result -> apply(current, result.action) }
+            changes[item.name].orEmpty().fold(item) { current, result ->
+                when {
+                    result.status.isGood -> apply(current, result.action)
+                    result.isFreezeBlocked -> current.copy(freezeBlocked = true)
+                    else -> current
+                }
+            }
         }
-        return report.with(packages)
+        return if (packages == report.packages) report else report.with(packages)
+    }
+
+    /** Skan nie widzi blokad producenta, więc nowy audyt przejmuje je z poprzedniego, dopóki system jest ten sam. */
+    fun carryOver(report: AuditReport, previous: AuditReport?): AuditReport {
+        if (previous?.device?.buildId != report.device.buildId) return report
+        val blocked = previous.packages.filter { it.freezeBlocked }.mapTo(HashSet()) { it.name }
+        return report.copy(
+            packages = report.packages.map {
+                if (it.name in blocked && it.pkg.state == PackageState.ENABLED) it.copy(freezeBlocked = true) else it
+            },
+        )
     }
 
     /** Lista „Chronione przeze mnie” działa od razu, bez ponownego skanu. */

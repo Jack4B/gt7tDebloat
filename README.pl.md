@@ -17,14 +17,16 @@ Aplikacja nie ma uprawnienia `INTERNET`: build kończy się błędem, jeśli jak
 Zrzuty pochodzą z testów na symulowanym telefonie, stąd jednakowe ikony. Kolory bierze z tapety.
 
 > [!WARNING]
-> Logikę sprawdzają testy automatyczne na symulowanym telefonie. Na prawdziwym GT 7T nikt jej jeszcze
-> nie uruchomił. Zacznij od profilu Minimalnego i zapisz skrypt ratunkowy na komputerze.
+> Na prawdziwym GT 7T (RMX5085, ColorOS 17.0.0.110 EX) sprawdzono dotąd skan, profil Zalecany i raport.
+> Skryptu ratunkowego i przywracania nikt tam jeszcze nie próbował. Zacznij od profilu Minimalnego i zapisz
+> skrypt ratunkowy na komputerze.
 
 ## Co robi
 
 - **Audyt**: RAM, wybudzenia, zadania w tle i energia każdego pakietu, wynik 0–100 i zdanie zwykłym językiem.
 - **Zmiany**: zamrożenie, ograniczenie w tle albo odinstalowanie dla użytkownika 0. Domyślne jest zamrożenie.
-- **Podgląd**: przed grupową zmianą widać każdy pakiet i dokładną komendę.
+- **Podgląd**: przed grupową zmianą widać każdy pakiet i dokładną komendę, a każdy można odznaczyć.
+  Aplikacje, których używasz, są odznaczone z góry.
 - **Sprawdzanie**: po każdej komendzie odczytuje stan. Jeśli producent zablokował zmianę, zobaczysz to
   zamiast fałszywego sukcesu.
 - **Cofanie**: Punkt Zero sprzed pierwszej zmiany, kopia przed każdą sesją, „Cofnij” po pojedynczej akcji.

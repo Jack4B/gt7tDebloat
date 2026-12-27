@@ -18,14 +18,16 @@ The screenshots come from tests on a simulated phone, which is why the icons are
 your wallpaper. The app is available in Polish and English.
 
 > [!WARNING]
-> Automated tests cover the logic on a simulated phone. Nobody has run it on a real GT 7T yet. Start with the
-> Minimal profile and keep the rescue script on a computer.
+> On a real GT 7T (RMX5085, ColorOS 17.0.0.110 EX) only the scan, the Recommended profile and the report have
+> been tried so far. The rescue script and restore have not. Start with the Minimal profile and keep the rescue
+> script on a computer.
 
 ## What it does
 
 - **Audit**: RAM, wakeups, background jobs and energy per package, a 0–100 score and a plain explanation.
 - **Changes**: freeze, limit in background, or uninstall for user 0. Freezing is the default.
-- **Preview**: you see every package and the exact command before a group change.
+- **Preview**: you see every package and the exact command before a group change, and can untick any of them.
+  Apps you use start unticked.
 - **Verification**: the state is read back after each command. If the manufacturer blocks a change, the app
   says so instead of reporting success.
 - **Undo**: a Zero Point from before the first change, a backup before every session, and Undo after single actions.

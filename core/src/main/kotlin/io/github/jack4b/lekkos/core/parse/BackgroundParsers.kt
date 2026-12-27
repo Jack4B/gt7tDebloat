@@ -95,6 +95,25 @@ object JobParser {
     }
 }
 
+/** `dumpsys usagestats` → ile sekund aplikacja była na ekranie w najdłuższym z zapisanych okresów. */
+object UsageParser {
+    private val usage = Regex("""\bpackage=([a-zA-Z0-9._]+) totalTimeUsed="?([\d:]+)"?""")
+
+    fun parseForegroundSeconds(output: String): Map<PackageName, Long> {
+        val result = HashMap<PackageName, Long>()
+        output.lineSequence().forEach { line ->
+            val match = usage.find(line) ?: return@forEach
+            val pkg = PackageName.parse(match.groupValues[1]) ?: return@forEach
+            // Okresy (dzień, tydzień, miesiąc, rok) zachodzą na siebie, więc maksimum, a nie suma.
+            result.merge(pkg, seconds(match.groupValues[2]), ::maxOf)
+        }
+        return result
+    }
+
+    /** `DateUtils.formatElapsedTime`: `MM:SS` albo `H:MM:SS`. */
+    private fun seconds(text: String): Long = text.split(':').fold(0L) { sum, part -> sum * 60 + (part.toLongOrNull() ?: 0L) }
+}
+
 /** Format `TimeUtils.formatDuration`: `+1d2h3m4s5ms`. */
 object DurationParser {
     private val format = Regex("""^[+-]?(?:(\d+)d)?(?:(\d+)h)?(?:(\d+)m(?!s))?(?:(\d+)s)?(?:(\d+)ms)?$""")

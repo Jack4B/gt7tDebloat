@@ -156,11 +156,14 @@
     <string name="plan_body">Nic się jeszcze nie zmieniło. Przed pierwszą komendą LekkOS zapisze kopię, żeby dało się wszystko cofnąć.</string>
     <string name="plan_body_art">Skompiluje kod aplikacji systemowych według Twojego użycia. Zwykle trwa to kilka minut i nie zmienia ustawień.</string>
     <string name="plan_freeze">Zamroź</string>
-    <string name="plan_uninstall">Odinstaluj</string>
+    <string name="plan_uninstall">Usuń</string>
     <string name="plan_restrict">Tylko tło</string>
     <string name="plan_freeze_hint">Aplikacja przestaje działać, dane zostają. Najłatwiej cofnąć, dlatego to ustawienie domyślne.</string>
     <string name="plan_uninstall_hint">Znika dla Twojego konta, kopia zostaje w systemie. Aktualizacja OTA może ją przywrócić.</string>
     <string name="plan_restrict_hint">Aplikacja działa po otwarciu, ale nie pracuje w tle.</string>
+    <string name="plan_used">Używasz tych aplikacji</string>
+    <string name="plan_used_hint">Dlatego są odznaczone. Zaznacz tylko te, z których rezygnujesz.</string>
+    <string name="plan_restrict_blocked">Ograniczenie w tle</string>
     <string name="plan_skipped">Pominięte</string>
     <string name="plan_already">Bez zmian, stan jest już taki</string>
     <string name="plan_acknowledge">Rozumiem, że wyłączę funkcje opisane przy tych pakietach</string>
@@ -174,7 +177,7 @@
     <string name="plan_result_ok">Gotowe</string>
     <string name="plan_result_partial">Zrobione częściowo</string>
     <string name="plan_result_failed">Nie udało się</string>
-    <string name="plan_result_undo">Cofnij wszystko</string>
+    <string name="plan_result_undo">Cofnij</string>
     <string name="plan_result_undo_failed">Nie wszystko udało się cofnąć. Otwórz Kopie i przywróć Punkt Zero.</string>
     <string name="plan_result_firmware">Producent zablokował te pakiety w tej wersji systemu. Dla nich zostaje ograniczenie w tle.</string>
     <string name="plan_result_reboot">Uruchom telefon ponownie i sprawdź, czy wszystko działa. Dopiero potem zmieniaj kolejne rzeczy.</string>

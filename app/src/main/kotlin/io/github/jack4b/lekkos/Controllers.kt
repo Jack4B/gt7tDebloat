@@ -84,7 +84,8 @@ class AuditController(
             try {
                 delay(afterSeconds.seconds)
                 mutableScan.value = ScanState.Running(ScanStep.DEVICE)
-                history.saveAudit(inspector.audit(newId()) { mutableScan.value = ScanState.Running(it) })
+                val report = inspector.audit(newId()) { mutableScan.value = ScanState.Running(it) }
+                history.saveAudit(AuditUpdater.carryOver(report, mutableLatest.value))
                 mutableScan.value = ScanState.Idle
             } catch (e: CancellationException) {
                 mutableScan.value = ScanState.Idle

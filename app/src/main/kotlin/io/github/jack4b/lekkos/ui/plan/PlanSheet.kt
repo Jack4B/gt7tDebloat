@@ -71,14 +71,16 @@ fun PlanSheet(
     unlock: UnlockTexts,
     describe: (PackageName) -> String?,
     onSwitch: (ActionType) -> Unit,
+    onToggle: (PackageName) -> Unit,
     onConfirm: () -> Unit,
     onUndo: (SessionRecord) -> Unit,
+    onRestrictBlocked: (SessionRecord) -> Unit,
     onSetup: () -> Unit,
     onDismiss: () -> Unit,
 ) {
     if (state == PlanState.Hidden) return
     AppSheet(onDismiss) {
-        PlanContent(state, unlock, describe, onSwitch, onConfirm, onUndo, onSetup, onDismiss)
+        PlanContent(state, unlock, describe, onSwitch, onToggle, onConfirm, onUndo, onRestrictBlocked, onSetup, onDismiss)
     }
 }
 
@@ -88,8 +90,10 @@ fun PlanContent(
     unlock: UnlockTexts,
     describe: (PackageName) -> String?,
     onSwitch: (ActionType) -> Unit,
+    onToggle: (PackageName) -> Unit,
     onConfirm: () -> Unit,
     onUndo: (SessionRecord) -> Unit,
+    onRestrictBlocked: (SessionRecord) -> Unit,
     onSetup: () -> Unit,
     onDismiss: () -> Unit,
 ) {
@@ -102,9 +106,9 @@ fun PlanContent(
                     Text(stringResource(R.string.plan_building), style = MaterialTheme.typography.bodyMedium)
                     ShimmerList(rows = 3)
                 }
-                is PlanState.Preview -> Preview(shown, describe, onSwitch, onConfirm)
+                is PlanState.Preview -> Preview(shown, describe, onSwitch, onToggle, onConfirm)
                 is PlanState.Running -> Running(shown.progress)
-                is PlanState.Result -> Result(shown.record, unlock, onUndo, onSetup, onDismiss)
+                is PlanState.Result -> Result(shown.record, unlock, onUndo, onRestrictBlocked, onSetup, onDismiss)
                 is PlanState.Failed -> {
                     Title(stringResource(R.string.plan_result_failed))
                     Text(stringResource(failureText(shown.reason)), style = MaterialTheme.typography.bodyLarge)
@@ -125,10 +129,13 @@ private fun ColumnScope.Preview(
     state: PlanState.Preview,
     describe: (PackageName) -> String?,
     onSwitch: (ActionType) -> Unit,
+    onToggle: (PackageName) -> Unit,
     onConfirm: () -> Unit,
 ) {
     val haptics = LocalHapticFeedback.current
     val plan = state.plan
+    val selected = state.selected
+    val (used, others) = plan.operations.partition { it.pkg in state.used }
     var acknowledged by rememberSaveable(state.action) { mutableStateOf(false) }
 
     Title(
@@ -155,7 +162,27 @@ private fun ColumnScope.Preview(
         verticalArrangement = Arrangement.spacedBy(12.dp),
         modifier = Modifier.weight(1f, fill = false),
     ) {
-        items(plan.operations, key = { "${it.pkg}/${it.action}" }) { OperationRow(it, showAction = state.action == null, describe) }
+        items(others, key = { "${it.pkg}/${it.action}" }) {
+            OperationRow(it, it.pkg !in state.excluded, showAction = state.action == null, describe) { onToggle(it.pkg) }
+        }
+        if (used.isNotEmpty()) {
+            item {
+                HorizontalDivider()
+                Text(
+                    stringResource(R.string.plan_used),
+                    style = MaterialTheme.typography.titleSmall,
+                    modifier = Modifier.padding(top = 12.dp),
+                )
+                Text(
+                    stringResource(R.string.plan_used_hint),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            items(used, key = { "${it.pkg}/${it.action}" }) {
+                OperationRow(it, it.pkg !in state.excluded, showAction = state.action == null, describe) { onToggle(it.pkg) }
+            }
+        }
         if (plan.skipped.isNotEmpty()) {
             item {
                 HorizontalDivider()
@@ -169,7 +196,7 @@ private fun ColumnScope.Preview(
         }
     }
 
-    if (plan.needsAcknowledgement) {
+    if (selected.needsAcknowledgement) {
         Row(
             horizontalArrangement = Arrangement.spacedBy(12.dp),
             verticalAlignment = Alignment.CenterVertically,
@@ -181,9 +208,9 @@ private fun ColumnScope.Preview(
         }
     }
     PrimaryButton(
-        text = pluralStringResource(runLabel(state), plan.operations.size, plan.operations.size),
+        text = pluralStringResource(runLabel(state), selected.operations.size, selected.operations.size),
         icon = R.drawable.ic_check,
-        enabled = plan.operations.isNotEmpty() && (acknowledged || !plan.needsAcknowledgement),
+        enabled = selected.operations.isNotEmpty() && (acknowledged || !selected.needsAcknowledgement),
         onClick = {
             haptics.performHapticFeedback(HapticFeedbackType.Confirm)
             onConfirm()
@@ -236,9 +263,18 @@ private fun ActionChoice(selected: ActionType, onSwitch: (ActionType) -> Unit) {
 }
 
 @Composable
-private fun OperationRow(operation: PlannedOperation, showAction: Boolean, describe: (PackageName) -> String?) {
-    Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.fillMaxWidth()) {
-        AppIcon(operation.pkg, active = true, size = 36.dp)
+private fun OperationRow(
+    operation: PlannedOperation,
+    checked: Boolean,
+    showAction: Boolean,
+    describe: (PackageName) -> String?,
+    onToggle: () -> Unit,
+) {
+    Row(
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        modifier = Modifier.fillMaxWidth().toggleable(checked, role = Role.Checkbox) { onToggle() },
+    ) {
+        AppIcon(operation.pkg, active = checked, size = 36.dp)
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text(
@@ -261,6 +297,7 @@ private fun OperationRow(operation: PlannedOperation, showAction: Boolean, descr
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
+        Checkbox(checked = checked, onCheckedChange = null, modifier = Modifier.align(Alignment.CenterVertically))
     }
 }
 
@@ -307,6 +344,7 @@ private fun ColumnScope.Result(
     record: SessionRecord,
     unlock: UnlockTexts,
     onUndo: (SessionRecord) -> Unit,
+    onRestrictBlocked: (SessionRecord) -> Unit,
     onSetup: () -> Unit,
     onDismiss: () -> Unit,
 ) {
@@ -328,8 +366,15 @@ private fun ColumnScope.Result(
         }
         record.kind == SessionKind.UNDO && record.failed > 0 ->
             Text(stringResource(R.string.plan_result_undo_failed), style = MaterialTheme.typography.bodyMedium)
-        OutcomeStatus.BLOCKED_BY_FIRMWARE in statuses ->
+        OutcomeStatus.BLOCKED_BY_FIRMWARE in statuses -> {
             Text(stringResource(R.string.plan_result_firmware), style = MaterialTheme.typography.bodyMedium)
+            val blocked = record.freezeBlocked().size
+            if (blocked > 0) {
+                FilledTonalButton(onClick = { onRestrictBlocked(record) }) {
+                    Text(pluralStringResource(R.plurals.plan_run_restrict, blocked, blocked))
+                }
+            }
+        }
         record.kind == SessionKind.BATCH && record.succeeded > 0 ->
             Text(stringResource(R.string.plan_result_reboot), style = MaterialTheme.typography.bodyMedium)
     }

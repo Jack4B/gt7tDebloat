@@ -11,6 +11,9 @@ import kotlinx.serialization.Serializable
 
 @Serializable
 enum class ProtectionReason {
+    /** Producent odrzuca zamrożenie w tej wersji systemu; działa tylko ograniczenie w tle. */
+    FIRMWARE_LOCKED,
+
     /** Twarda lista w kodzie. */
     CRITICAL,
 

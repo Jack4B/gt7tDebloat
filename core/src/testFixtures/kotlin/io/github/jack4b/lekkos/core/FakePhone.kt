@@ -38,6 +38,9 @@ class FakePhone : ShellRunner {
     var dieAfterWrites = Int.MAX_VALUE
     var alarmDump = ""
 
+    /** Czas na ekranie w formacie `dumpsys usagestats`, np. `1:02:03`. */
+    val usage = HashMap<String, String>()
+
     /** Odpowiedzi na pozostałe komendy, po pełnym tekście komendy. */
     val dumps = HashMap<String, String>()
     var props = mapOf(
@@ -113,6 +116,11 @@ class FakePhone : ShellRunner {
             line.startsWith("dumpsys deviceidle whitelist") -> ok("").also {
                 if (last.startsWith("+")) doze += last.drop(1) else doze -= last.drop(1)
             }
+            line == "dumpsys usagestats" -> ok(
+                "user=0\n  In-memory yearly stats\n    packages\n" + usage.entries.joinToString("\n") { (name, time) ->
+                    "      package=$name totalTimeUsed=\"$time\" lastTimeUsed=\"2026-12-27 10:00:00\" appLaunchCount=3"
+                },
+            )
             line == "dumpsys alarm" -> ok(alarmDump)
             line.startsWith("cmd package compile") -> ok("Success")
             line in dumps -> ok(dumps.getValue(line))
