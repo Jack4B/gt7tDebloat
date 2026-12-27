@@ -83,6 +83,9 @@ android {
         all {
             it.maxHeapSize = "2g"
             it.systemProperty("lekkos.assets", file("src/main/assets").absolutePath)
+            // Robolectric pobiera obrazy Androida sam, poza Gradle, więc potrzebuje tego samego lustra.
+            it.systemProperty("robolectric.dependency.repo.id", "central-mirror")
+            it.systemProperty("robolectric.dependency.repo.url", "https://maven-central.storage-download.googleapis.com/maven2")
             it.systemProperty("robolectric.graphicsMode", "NATIVE")
             it.systemProperty("robolectric.pixelCopyRenderMode", "hardware")
         }
