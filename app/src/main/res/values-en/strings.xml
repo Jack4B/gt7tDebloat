@@ -1,0 +1,311 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!-- Ogólne -->
+    <string name="lang_code">en</string>
+    <string name="tab_audit">Audit</string>
+    <string name="tab_debloat">Debloat</string>
+    <string name="tab_reports">Reports</string>
+    <string name="tab_safety">Backups</string>
+    <string name="undo">Undo</string>
+    <string name="close">Close</string>
+    <string name="cancel">Cancel</string>
+    <string name="back">Back</string>
+    <string name="clear">Clear</string>
+    <string name="delete">Delete</string>
+    <string name="restore">Restore</string>
+    <string name="export">Export</string>
+
+    <!-- Stan Shizuku -->
+    <string name="shizuku_ready">Shizuku running</string>
+    <string name="shizuku_ready_root">Shizuku running as root</string>
+    <string name="shizuku_no_permission">Shizuku needs permission</string>
+    <string name="shizuku_not_running">Shizuku stopped</string>
+    <string name="shizuku_not_installed">Shizuku missing</string>
+    <string name="snapshot_none">No backup yet</string>
+    <string name="snapshot_last">Backup: %1$s</string>
+
+    <!-- Konfiguracja -->
+    <string name="setup_title">Connect Shizuku</string>
+    <string name="setup_card_title">Connect Shizuku first</string>
+    <string name="setup_card_body">Shizuku gives LekkOS the same access a computer has over ADB. No root needed.</string>
+    <string name="setup_card_action">Show the steps</string>
+    <string name="setup_card_permission">Allow in Shizuku</string>
+    <string name="setup_step_install">Install Shizuku</string>
+    <string name="setup_step_install_body">Get it from Google Play or shizuku.rikka.app. LekkOS has no internet access, so it can’t do this for you.</string>
+    <string name="setup_step_developer">Turn on Developer options</string>
+    <string name="setup_step_developer_body">Settings › About device › Version: tap the build number seven times. Then turn on Wireless debugging.</string>
+    <string name="setup_step_start">Start the Shizuku service</string>
+    <string name="setup_step_start_body">In Shizuku choose “Start via Wireless debugging”, pair with the code and tap Start. You need to repeat this after a reboot.</string>
+    <string name="setup_step_permission">Allow LekkOS</string>
+    <string name="setup_step_permission_body">Choose “Allow all the time” in the Shizuku prompt.</string>
+    <string name="setup_step_permission_denied">Permission was permanently denied. Open Shizuku › Authorized apps and turn on LekkOS.</string>
+    <string name="setup_step_monitoring">Turn off permission monitoring</string>
+    <string name="setup_step_monitoring_body">ColorOS, realme UI and OxygenOS block shell changes by default. In Developer options turn on “Disable permission monitoring”.</string>
+    <string name="setup_open_shizuku">Open Shizuku</string>
+    <string name="setup_open_developer">Open Developer options</string>
+    <string name="setup_request">Ask for permission</string>
+    <string name="setup_check_again">Check again</string>
+    <string name="setup_done">Done</string>
+    <string name="setup_all_done">All set</string>
+    <string name="setup_all_done_body">LekkOS can read the phone’s state and make changes.</string>
+    <string name="blocked_title">The phone blocks changes</string>
+    <string name="blocked_body">Scanning works, but the system rejects freezing. In Developer options turn on “Disable permission monitoring”, then come back here.</string>
+    <string name="unsupported_title">This system isn’t supported yet</string>
+    <string name="unsupported_body">LekkOS knows ColorOS, realme UI and OxygenOS so far. Without a list of critical packages it won’t let you disable anything. Scanning, backups and restoring work.</string>
+
+    <!-- Audyt -->
+    <string name="audit_title">System audit</string>
+    <string name="audit_health">%1$s health</string>
+    <string name="audit_health_generic">System health</string>
+    <string name="audit_scan">Scan phone</string>
+    <string name="audit_rescan">Scan again</string>
+    <string name="audit_scanning">Scanning…</string>
+    <string name="audit_empty_title">See what runs in the background</string>
+    <string name="audit_empty_body">A scan only reads data and usually takes under a minute. It changes nothing.</string>
+    <string name="audit_verdict_clean">Hardly any bloatware is running</string>
+    <string name="audit_verdict_ok">A few things could be put to sleep</string>
+    <string name="audit_verdict_heavy">A lot of bloatware runs in the background</string>
+    <string name="audit_stat_bloat">bloatware packages</string>
+    <string name="audit_stat_ram">RAM in use</string>
+    <string name="audit_stat_wakeups">wakeups per hour</string>
+    <string name="audit_scanned_at">Scanned: %1$s</string>
+    <string name="audit_missing">The phone didn’t report: %1$s. The result leaves these out.</string>
+    <string name="audit_profiles">Quick profiles</string>
+    <string name="audit_profiles_body">A profile only builds a list. You’ll see every package and command before anything changes.</string>
+    <string name="audit_top">Heaviest right now</string>
+    <string name="audit_top_empty">No bloatware is active.</string>
+    <string name="audit_show_all">See all</string>
+    <string name="profile_minimal">Minimal</string>
+    <string name="profile_minimal_body">Ads, telemetry and partner apps</string>
+    <string name="profile_recommended">Recommended</string>
+    <string name="profile_recommended_body">Minimal plus unneeded manufacturer extras</string>
+    <string name="profile_ai">No AI</string>
+    <string name="profile_ai_body">Assistants, suggestions and AI tools</string>
+    <string name="profile_google">Google extras</string>
+    <string name="profile_google_body">Google apps that have alternatives</string>
+    <string name="profile_aggressive">Aggressive</string>
+    <string name="profile_aggressive_body">Also features you’ll notice are gone</string>
+    <string name="profile_empty">Nothing to do</string>
+    <string name="step_device">Identifying the phone</string>
+    <string name="step_packages">Listing packages</string>
+    <string name="step_policies">Checking background limits</string>
+    <string name="step_alarms">Counting wakeups</string>
+    <string name="step_jobs">Counting background jobs</string>
+    <string name="step_power">Looking for wakelocks</string>
+    <string name="step_battery">Reading battery use</string>
+    <string name="step_memory">Measuring RAM</string>
+    <string name="step_cpu">Measuring CPU</string>
+    <string name="step_scoring">Working out scores</string>
+
+    <!-- Debloat -->
+    <string name="debloat_title">Debloat &amp; background</string>
+    <string name="debloat_search">Search all packages</string>
+    <string name="filter_recommended">Recommended</string>
+    <string name="filter_background">Active in background</string>
+    <string name="filter_ads">Ads</string>
+    <string name="filter_telemetry">Telemetry</string>
+    <string name="filter_ai">AI</string>
+    <string name="filter_inactive">Frozen &amp; removed</string>
+    <string name="filter_protected">Protected</string>
+    <string name="filter_all">All</string>
+    <string name="debloat_need_scan">Scan the phone first</string>
+    <string name="debloat_need_scan_body">The list is built from what’s actually installed.</string>
+    <string name="debloat_no_results">No package matches “%1$s”</string>
+    <string name="debloat_no_results_body">Check the spelling or type part of a package name, such as heytap.</string>
+    <string name="debloat_filter_empty">Nothing here</string>
+    <string name="debloat_filter_empty_body">No package in this category is left to clean up.</string>
+    <string name="debloat_select">Select %1$s</string>
+    <string name="debloat_select_all">Select visible</string>
+    <string name="debloat_preview">Preview changes</string>
+    <string name="debloat_restore_selected">Restore selected</string>
+    <string name="impact">Impact %1$d of 100</string>
+    <string name="impact_label">Impact</string>
+
+    <!-- Szczegóły -->
+    <string name="details_version">Version</string>
+    <string name="details_installed">Installed</string>
+    <string name="details_boot">Starts when the phone boots</string>
+    <string name="details_ram">RAM</string>
+    <string name="details_wakeups">Wakeups</string>
+    <string name="details_wakeups_value">%1$d (%2$s/h)</string>
+    <string name="details_jobs">Background jobs</string>
+    <string name="details_power">Energy</string>
+    <string name="details_standby">Standby bucket</string>
+    <string name="details_no_data">no data</string>
+    <string name="details_restricted">Background restricted</string>
+    <string name="details_doze">On the Doze whitelist: may run with the screen off</string>
+    <string name="details_command">Command</string>
+    <string name="details_unknown">This package isn’t in the database yet. You can freeze it as a trial and unfreeze it, but not uninstall it.</string>
+    <string name="details_unknown_user">An app you installed. Uninstall it the usual way; LekkOS can freeze it or limit it in the background.</string>
+    <string name="details_protect">Protect</string>
+    <string name="details_unprotect">Unprotect</string>
+    <string name="bucket_exempted">exempted</string>
+    <string name="bucket_active">active</string>
+    <string name="bucket_working_set">working set</string>
+    <string name="bucket_frequent">frequent</string>
+    <string name="bucket_rare">rare</string>
+    <string name="bucket_restricted">restricted</string>
+    <string name="bucket_never">never used</string>
+
+    <!-- Plan -->
+    <string name="plan_title">Preview changes</string>
+    <string name="plan_title_restore">Preview restore</string>
+    <string name="plan_title_art">Post-update optimisation</string>
+    <string name="plan_body">Nothing has changed yet. LekkOS saves a backup before the first command, so everything can be undone.</string>
+    <string name="plan_body_art">Compiles system app code based on how you use it. Usually takes a few minutes and changes no settings.</string>
+    <string name="plan_freeze">Freeze</string>
+    <string name="plan_uninstall">Uninstall</string>
+    <string name="plan_restrict">Background only</string>
+    <string name="plan_freeze_hint">The app stops running and keeps its data. Easiest to undo, so it’s the default.</string>
+    <string name="plan_uninstall_hint">Removed for your user, the system keeps a copy. An OTA update may bring it back.</string>
+    <string name="plan_restrict_hint">The app works when opened but doesn’t run in the background.</string>
+    <string name="plan_skipped">Skipped</string>
+    <string name="plan_already">No change, already in this state</string>
+    <string name="plan_acknowledge">I understand this turns off the features described for these packages</string>
+    <string name="plan_empty">Nothing to change</string>
+    <string name="plan_empty_body">The phone is already in this state.</string>
+    <string name="plan_building">Comparing the backup with the phone…</string>
+    <string name="plan_baseline">Saving the baseline</string>
+    <string name="plan_snapshot">Saving a backup first</string>
+    <string name="plan_progress">%1$d of %2$d</string>
+    <string name="plan_keep_open">You can leave the app, changes will finish on their own. Keep Shizuku running.</string>
+    <string name="plan_result_ok">Done</string>
+    <string name="plan_result_partial">Partly done</string>
+    <string name="plan_result_failed">Didn’t work</string>
+    <string name="plan_result_undo">Undo everything</string>
+    <string name="plan_result_undo_failed">Not everything could be undone. Open Backups and restore the baseline.</string>
+    <string name="plan_result_firmware">The manufacturer blocks these packages in this system version. You can still limit them in the background.</string>
+    <string name="plan_result_reboot">Reboot the phone and check that everything works before changing more.</string>
+    <string name="fail_shizuku">Shizuku disconnected. Start it and try again.</string>
+    <string name="fail_scan">The phone didn’t return a package list. Try again in a moment.</string>
+    <string name="fail_storage">Couldn’t save data. Check free storage. Nothing was changed.</string>
+
+    <!-- Snackbary -->
+    <string name="snack_done">%1$s: %2$s</string>
+    <string name="snack_undone">Undone</string>
+    <string name="snack_protected">%1$s is now protected</string>
+    <string name="snack_unprotected">%1$s is no longer protected</string>
+    <string name="snack_saved">Saved to Download/LekkOS</string>
+    <string name="snack_copied">Copied to clipboard</string>
+    <string name="snack_snapshot">Backup saved</string>
+    <string name="snack_deleted">Backup deleted</string>
+    <string name="snack_imported">Backup imported</string>
+    <string name="snack_import_failed">This file isn’t a LekkOS backup</string>
+    <string name="snack_export_failed">Couldn’t save the file</string>
+    <string name="snack_catalog">Package database: version %1$d</string>
+    <string name="snack_need_shizuku">Connect Shizuku first</string>
+    <string name="snack_crash">LekkOS crashed last time</string>
+    <string name="snack_crash_action">Report</string>
+
+    <!-- Raporty -->
+    <string name="reports_title">Reports</string>
+    <string name="reports_before_after">Before and after</string>
+    <string name="reports_before">Before</string>
+    <string name="reports_after">After</string>
+    <string name="reports_empty_title">Nothing to compare yet</string>
+    <string name="reports_empty_body">After your first scan and first changes you’ll see the difference here.</string>
+    <string name="reports_better">better</string>
+    <string name="reports_worse">worse</string>
+    <string name="reports_same">no change</string>
+    <string name="reports_preliminary">The wakeup rate is preliminary. It becomes reliable once scans are at least 30 minutes apart.</string>
+    <string name="reports_history">Change history</string>
+    <string name="reports_history_empty">History appears after the first change.</string>
+    <string name="reports_export">Export report</string>
+    <string name="reports_result">Succeeded: %1$d, failed: %2$d</string>
+    <string name="reports_undo_session">Undo this session</string>
+    <string name="session_missing">This session is no longer in the history</string>
+
+    <!-- Eksport -->
+    <string name="export_report">Audit report</string>
+    <string name="export_snapshot">State backup</string>
+    <string name="export_rescue">Rescue script</string>
+    <string name="export_rescue_body">Keep both files on a computer with ADB before you change anything. They restore packages even if the phone can’t open LekkOS.</string>
+    <string name="export_bug">Bug report</string>
+    <string name="export_markdown">Markdown</string>
+    <string name="export_html">HTML</string>
+    <string name="export_json">JSON</string>
+    <string name="export_share">Share</string>
+    <string name="export_save">Save to Downloads</string>
+    <string name="export_copy">Copy</string>
+
+    <!-- Kopie -->
+    <string name="safety_title">Backups &amp; safety</string>
+    <string name="baseline_title">Baseline</string>
+    <string name="baseline_body">The phone’s state before the first change. LekkOS never deletes it on its own.</string>
+    <string name="baseline_missing">Not created yet. It’s made before the first change anyway, but it’s better to create it now and keep the script on a computer.</string>
+    <string name="baseline_create">Create baseline</string>
+    <string name="baseline_info">%1$s, active packages: %2$d</string>
+    <string name="baseline_restore">Restore to baseline</string>
+    <string name="rescue_action">Rescue script</string>
+    <string name="snapshots_title">Backups</string>
+    <string name="snapshots_empty">Each change saves a backup of the state before it here.</string>
+    <string name="snapshot_create">Back up now</string>
+    <string name="snapshot_import">Import backup</string>
+    <string name="snapshot_manual">Manual backup</string>
+    <string name="snapshot_imported">Imported backup</string>
+    <string name="snapshot_session">Before: %1$s</string>
+    <string name="snapshot_active">Active packages: %1$d</string>
+    <string name="snapshot_delete_title">Delete this backup?</string>
+    <string name="snapshot_delete_body">This can’t be undone. The baseline stays.</string>
+    <string name="protected_title">Protected by me</string>
+    <string name="protected_empty">The list is empty. Add a package with “Protect” in its details.</string>
+    <string name="protected_remove">Remove %1$s from protected</string>
+    <string name="art_title">After a system update</string>
+    <string name="art_body">An OTA wipes optimised app code and the phone can feel slower for days. This speeds up recovery.</string>
+    <string name="art_action">Optimise ART</string>
+    <string name="catalog_title">Package database</string>
+    <string name="catalog_body">Version %1$d, packages described: %2$d</string>
+    <string name="catalog_none">The first scan picks the database.</string>
+    <string name="catalog_import">Import newer</string>
+    <string name="catalog_problem_not_newer">This file isn’t newer than the current database</string>
+    <string name="catalog_problem_platform">This database is for a different system</string>
+    <string name="catalog_problem_conflict">The database tries to weaken protection of critical packages, so it was rejected</string>
+    <string name="catalog_problem_invalid">This isn’t a valid LekkOS database</string>
+    <string name="appearance_title">Appearance</string>
+    <string name="theme_system">System</string>
+    <string name="theme_dark">Dark</string>
+    <string name="theme_amoled">AMOLED</string>
+    <string name="theme_light">Light</string>
+    <string name="dynamic_color">Colours from wallpaper</string>
+    <string name="language_title">Language</string>
+    <string name="language_pl">Polski</string>
+    <string name="language_en">English</string>
+    <string name="bug_title">Bug report</string>
+    <string name="bug_body">The log and last crash without identifiers, accounts or the names of your private apps. You’ll see all of it before sharing.</string>
+    <string name="bug_action">Prepare report</string>
+    <string name="about">LekkOS %1$s. No internet, no ads, no data collection.</string>
+
+    <plurals name="profile_count">
+        <item quantity="one">%d package</item>
+        <item quantity="other">%d packages</item>
+    </plurals>
+    <plurals name="selected_count">
+        <item quantity="one">%d selected</item>
+        <item quantity="other">%d selected</item>
+    </plurals>
+    <plurals name="plan_run_freeze">
+        <item quantity="one">Freeze %d package</item>
+        <item quantity="other">Freeze %d packages</item>
+    </plurals>
+    <plurals name="plan_run_uninstall">
+        <item quantity="one">Uninstall %d package</item>
+        <item quantity="other">Uninstall %d packages</item>
+    </plurals>
+    <plurals name="plan_run_restrict">
+        <item quantity="one">Restrict %d package</item>
+        <item quantity="other">Restrict %d packages</item>
+    </plurals>
+    <plurals name="plan_run_restore">
+        <item quantity="one">Apply %d change</item>
+        <item quantity="other">Apply %d changes</item>
+    </plurals>
+    <plurals name="plan_run_art">
+        <item quantity="one">Optimise %d app</item>
+        <item quantity="other">Optimise %d apps</item>
+    </plurals>
+    <plurals name="batch_description">
+        <item quantity="one">%d package</item>
+        <item quantity="other">%d packages</item>
+    </plurals>
+</resources>

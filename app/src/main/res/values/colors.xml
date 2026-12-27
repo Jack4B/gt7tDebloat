@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="launcher_background">#06312D</color>
+    <!-- Domyślny motyw jest ciemny, więc start aplikacji nie może mignąć bielą. -->
+    <color name="window_background">#101214</color>
+</resources>

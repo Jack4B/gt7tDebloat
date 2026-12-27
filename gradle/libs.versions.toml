@@ -5,6 +5,7 @@ kotlin = "2.5.0"
 ksp = "2.3.16"
 jdk = "21"
 compileSdk = "37"
+compileSdkMinor = "2"
 targetSdk = "36"
 minSdk = "29"
 

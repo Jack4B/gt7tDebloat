@@ -14,7 +14,7 @@ import kotlin.math.abs
 enum class Lang { PL, EN }
 
 /** Odmiana liczebnikowa. Angielski używa tylko [one] i [many]. */
-internal fun Lang.plural(count: Int, one: String, few: String, many: String): String = when {
+fun Lang.plural(count: Int, one: String, few: String, many: String): String = when {
     abs(count) == 1 -> one
     this == Lang.EN -> many
     abs(count) % 10 in 2..4 && abs(count) % 100 !in 12..14 -> few
@@ -64,6 +64,31 @@ class Texts(val lang: Lang) {
         ActionType.DOZE_REMOVE -> t("Usuń z białej listy Doze", "Remove from Doze whitelist")
         ActionType.DOZE_ADD -> t("Dodaj do białej listy Doze", "Add to Doze whitelist")
         ActionType.OPTIMIZE_ART -> t("Optymalizuj ART", "Optimise ART")
+    }
+
+    /** „Zamrażam Browser…” w trakcie pojedynczej zmiany. */
+    fun running(value: ActionType): String = when (value) {
+        ActionType.FREEZE -> t("Zamrażam", "Freezing")
+        ActionType.UNFREEZE -> t("Odmrażam", "Unfreezing")
+        ActionType.UNINSTALL -> t("Odinstalowuję", "Uninstalling")
+        ActionType.REINSTALL -> t("Przywracam", "Reinstalling")
+        ActionType.RESTRICT_BACKGROUND -> t("Ograniczam w tle", "Restricting")
+        ActionType.ALLOW_BACKGROUND -> t("Zdejmuję ograniczenie", "Allowing background for")
+        ActionType.DOZE_REMOVE, ActionType.DOZE_ADD -> t("Zmieniam białą listę Doze", "Updating the Doze whitelist")
+        ActionType.OPTIMIZE_ART -> t("Optymalizuję", "Optimising")
+    }
+
+    /** „Zamrożono: Browser” po udanej zmianie. */
+    fun done(value: ActionType): String = when (value) {
+        ActionType.FREEZE -> t("Zamrożono", "Frozen")
+        ActionType.UNFREEZE -> t("Odmrożono", "Unfrozen")
+        ActionType.UNINSTALL -> t("Odinstalowano", "Uninstalled")
+        ActionType.REINSTALL -> t("Przywrócono", "Reinstalled")
+        ActionType.RESTRICT_BACKGROUND -> t("Ograniczono w tle", "Background restricted")
+        ActionType.ALLOW_BACKGROUND -> t("Zdjęto ograniczenie tła", "Background allowed")
+        ActionType.DOZE_REMOVE -> t("Usunięto z białej listy Doze", "Removed from Doze whitelist")
+        ActionType.DOZE_ADD -> t("Dodano do białej listy Doze", "Added to Doze whitelist")
+        ActionType.OPTIMIZE_ART -> t("Zoptymalizowano", "Optimised")
     }
 
     fun outcome(value: OutcomeStatus): String = when (value) {

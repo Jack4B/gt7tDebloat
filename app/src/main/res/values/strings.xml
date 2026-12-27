@@ -1,0 +1,328 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name" translatable="false">LekkOS</string>
+
+    <!-- Ogólne -->
+    <string name="lang_code">pl</string>
+    <string name="tab_audit">Audyt</string>
+    <string name="tab_debloat">Debloat</string>
+    <string name="tab_reports">Raporty</string>
+    <string name="tab_safety">Kopie</string>
+    <string name="undo">Cofnij</string>
+    <string name="close">Zamknij</string>
+    <string name="cancel">Anuluj</string>
+    <string name="back">Wstecz</string>
+    <string name="clear">Wyczyść</string>
+    <string name="delete">Usuń</string>
+    <string name="restore">Przywróć</string>
+    <string name="export">Eksportuj</string>
+
+    <!-- Stan Shizuku -->
+    <string name="shizuku_ready">Shizuku działa</string>
+    <string name="shizuku_ready_root">Shizuku działa jako root</string>
+    <string name="shizuku_no_permission">Shizuku czeka na zgodę</string>
+    <string name="shizuku_not_running">Shizuku zatrzymane</string>
+    <string name="shizuku_not_installed">Brak Shizuku</string>
+    <string name="snapshot_none">Brak kopii</string>
+    <string name="snapshot_last">Kopia: %1$s</string>
+
+    <!-- Konfiguracja -->
+    <string name="setup_title">Połącz Shizuku</string>
+    <string name="setup_card_title">Najpierw połącz Shizuku</string>
+    <string name="setup_card_body">Shizuku daje LekkOS te same uprawnienia co komputer z ADB. Root nie jest potrzebny.</string>
+    <string name="setup_card_action">Pokaż kroki</string>
+    <string name="setup_card_permission">Zezwól w Shizuku</string>
+    <string name="setup_step_install">Zainstaluj Shizuku</string>
+    <string name="setup_step_install_body">Pobierz je ze sklepu Google Play albo z shizuku.rikka.app. LekkOS nie ma dostępu do internetu, więc nie zrobi tego za Ciebie.</string>
+    <string name="setup_step_developer">Włącz opcje programisty</string>
+    <string name="setup_step_developer_body">Ustawienia › O urządzeniu › Wersja: dotknij siedem razy numeru kompilacji. Potem włącz Debugowanie bezprzewodowe.</string>
+    <string name="setup_step_start">Uruchom usługę Shizuku</string>
+    <string name="setup_step_start_body">W Shizuku wybierz „Uruchom przez debugowanie bezprzewodowe”, sparuj telefon kodem i dotknij Uruchom. Po restarcie telefonu trzeba to powtórzyć.</string>
+    <string name="setup_step_permission">Zezwól LekkOS</string>
+    <string name="setup_step_permission_body">Wybierz „Zezwalaj zawsze” w okienku Shizuku.</string>
+    <string name="setup_step_permission_denied">Zgoda została odrzucona na stałe. Otwórz Shizuku › Autoryzowane aplikacje i włącz LekkOS.</string>
+    <string name="setup_step_monitoring">Wyłącz monitorowanie uprawnień</string>
+    <string name="setup_step_monitoring_body">ColorOS, realme UI i OxygenOS domyślnie blokują zmiany z powłoki. W Opcjach programisty włącz przełącznik „Wyłącz monitorowanie uprawnień”.</string>
+    <string name="setup_open_shizuku">Otwórz Shizuku</string>
+    <string name="setup_open_developer">Otwórz opcje programisty</string>
+    <string name="setup_request">Poproś o zgodę</string>
+    <string name="setup_check_again">Sprawdź ponownie</string>
+    <string name="setup_done">Gotowe</string>
+    <string name="setup_all_done">Wszystko gotowe</string>
+    <string name="setup_all_done_body">LekkOS może czytać stan telefonu i wprowadzać zmiany.</string>
+    <string name="blocked_title">Telefon blokuje zmiany</string>
+    <string name="blocked_body">Skan działa, ale system odrzuca zamrażanie. W Opcjach programisty włącz „Wyłącz monitorowanie uprawnień”, a potem wróć tutaj.</string>
+    <string name="unsupported_title">Ten system nie jest jeszcze obsługiwany</string>
+    <string name="unsupported_body">LekkOS zna na razie ColorOS, realme UI i OxygenOS. Bez listy pakietów krytycznych nie pozwala niczego wyłączać. Skan, kopie i przywracanie działają.</string>
+
+    <!-- Audyt -->
+    <string name="audit_title">Audyt systemu</string>
+    <string name="audit_health">Kondycja %1$s</string>
+    <string name="audit_health_generic">Kondycja systemu</string>
+    <string name="audit_scan">Skanuj telefon</string>
+    <string name="audit_rescan">Skanuj ponownie</string>
+    <string name="audit_scanning">Skanuję…</string>
+    <string name="audit_empty_title">Sprawdź, co działa w tle</string>
+    <string name="audit_empty_body">Skan tylko czyta dane i trwa zwykle poniżej minuty. Niczego nie zmienia.</string>
+    <string name="audit_verdict_clean">Zbędne pakiety prawie nie działają</string>
+    <string name="audit_verdict_ok">Jest kilka rzeczy do uśpienia</string>
+    <string name="audit_verdict_heavy">Sporo zbędnych pakietów działa w tle</string>
+    <string name="audit_stat_bloat">zbędnych pakietów</string>
+    <string name="audit_stat_ram">zajętego RAM-u</string>
+    <string name="audit_stat_wakeups">wybudzeń na godzinę</string>
+    <string name="audit_scanned_at">Skan: %1$s</string>
+    <string name="audit_missing">Telefon nie podał: %1$s. Tych danych nie ma w wyniku.</string>
+    <string name="audit_profiles">Szybkie profile</string>
+    <string name="audit_profiles_body">Profil tylko układa listę. Zanim cokolwiek się zmieni, zobaczysz każdy pakiet i komendę.</string>
+    <string name="audit_top">Najbardziej obciążają</string>
+    <string name="audit_top_empty">Żaden zbędny pakiet nie jest aktywny.</string>
+    <string name="audit_show_all">Zobacz wszystkie</string>
+    <string name="profile_minimal">Minimalny</string>
+    <string name="profile_minimal_body">Reklamy, telemetria i aplikacje partnerów</string>
+    <string name="profile_recommended">Zalecany</string>
+    <string name="profile_recommended_body">Minimalny plus zbędne dodatki producenta</string>
+    <string name="profile_ai">Bez AI</string>
+    <string name="profile_ai_body">Asystenci, podpowiedzi i narzędzia AI</string>
+    <string name="profile_google">Dodatki Google</string>
+    <string name="profile_google_body">Aplikacje Google, które mają zamienniki</string>
+    <string name="profile_aggressive">Agresywny</string>
+    <string name="profile_aggressive_body">Także funkcje, których brak zauważysz</string>
+    <string name="profile_empty">Nic do zrobienia</string>
+    <string name="step_device">Rozpoznaję telefon</string>
+    <string name="step_packages">Spisuję pakiety</string>
+    <string name="step_policies">Sprawdzam ograniczenia tła</string>
+    <string name="step_alarms">Liczę wybudzenia</string>
+    <string name="step_jobs">Liczę zadania w tle</string>
+    <string name="step_power">Szukam blokad uśpienia</string>
+    <string name="step_battery">Czytam zużycie baterii</string>
+    <string name="step_memory">Mierzę RAM</string>
+    <string name="step_cpu">Mierzę procesor</string>
+    <string name="step_scoring">Obliczam wyniki</string>
+
+    <!-- Debloat -->
+    <string name="debloat_title">Debloat i tło</string>
+    <string name="debloat_search">Szukaj we wszystkich pakietach</string>
+    <string name="filter_recommended">Zalecane</string>
+    <string name="filter_background">Aktywne w tle</string>
+    <string name="filter_ads">Reklamy</string>
+    <string name="filter_telemetry">Telemetria</string>
+    <string name="filter_ai">AI</string>
+    <string name="filter_inactive">Zamrożone i usunięte</string>
+    <string name="filter_protected">Chronione</string>
+    <string name="filter_all">Wszystkie</string>
+    <string name="debloat_need_scan">Najpierw przeskanuj telefon</string>
+    <string name="debloat_need_scan_body">Lista powstaje z tego, co naprawdę jest zainstalowane.</string>
+    <string name="debloat_no_results">Nie ma pakietu pasującego do „%1$s”</string>
+    <string name="debloat_no_results_body">Sprawdź pisownię albo wpisz fragment nazwy pakietu, np. heytap.</string>
+    <string name="debloat_filter_empty">Nic tu nie ma</string>
+    <string name="debloat_filter_empty_body">W tej kategorii nie został żaden pakiet do sprzątnięcia.</string>
+    <string name="debloat_select">Zaznacz %1$s</string>
+    <string name="debloat_select_all">Zaznacz widoczne</string>
+    <string name="debloat_preview">Podgląd zmian</string>
+    <string name="debloat_restore_selected">Przywróć zaznaczone</string>
+    <string name="impact">Wpływ %1$d na 100</string>
+    <string name="impact_label">Wpływ</string>
+
+    <!-- Szczegóły -->
+    <string name="details_version">Wersja</string>
+    <string name="details_installed">W telefonie od</string>
+    <string name="details_boot">Uruchamia się ze startem telefonu</string>
+    <string name="details_ram">RAM</string>
+    <string name="details_wakeups">Wybudzenia</string>
+    <string name="details_wakeups_value">%1$d (%2$s/h)</string>
+    <string name="details_jobs">Zadania w tle</string>
+    <string name="details_power">Energia</string>
+    <string name="details_standby">Tryb uśpienia</string>
+    <string name="details_no_data">brak danych</string>
+    <string name="details_restricted">Ograniczona w tle</string>
+    <string name="details_doze">Na białej liście Doze: może działać przy zgaszonym ekranie</string>
+    <string name="details_command">Komenda</string>
+    <string name="details_unknown">Tego pakietu nie ma jeszcze w bazie. Można go zamrozić na próbę i odmrozić, ale nie odinstalować.</string>
+    <string name="details_unknown_user">Aplikacja zainstalowana przez Ciebie. Odinstalujesz ją zwykłym sposobem, LekkOS może ją zamrozić lub ograniczyć w tle.</string>
+    <string name="details_protect">Chroń</string>
+    <string name="details_unprotect">Nie chroń</string>
+    <string name="bucket_exempted">wyłączona z uśpienia</string>
+    <string name="bucket_active">aktywna</string>
+    <string name="bucket_working_set">używana codziennie</string>
+    <string name="bucket_frequent">używana często</string>
+    <string name="bucket_rare">używana rzadko</string>
+    <string name="bucket_restricted">ograniczona</string>
+    <string name="bucket_never">nigdy nieużyta</string>
+
+    <!-- Plan -->
+    <string name="plan_title">Podgląd zmian</string>
+    <string name="plan_title_restore">Podgląd przywracania</string>
+    <string name="plan_title_art">Optymalizacja po aktualizacji</string>
+    <string name="plan_body">Nic się jeszcze nie zmieniło. Przed pierwszą komendą LekkOS zapisze kopię, żeby dało się wszystko cofnąć.</string>
+    <string name="plan_body_art">Skompiluje kod aplikacji systemowych według Twojego użycia. Zwykle trwa to kilka minut i nie zmienia ustawień.</string>
+    <string name="plan_freeze">Zamroź</string>
+    <string name="plan_uninstall">Odinstaluj</string>
+    <string name="plan_restrict">Tylko tło</string>
+    <string name="plan_freeze_hint">Aplikacja przestaje działać, dane zostają. Najłatwiej cofnąć, dlatego to ustawienie domyślne.</string>
+    <string name="plan_uninstall_hint">Znika dla Twojego konta, kopia zostaje w systemie. Aktualizacja OTA może ją przywrócić.</string>
+    <string name="plan_restrict_hint">Aplikacja działa po otwarciu, ale nie pracuje w tle.</string>
+    <string name="plan_skipped">Pominięte</string>
+    <string name="plan_already">Bez zmian, stan jest już taki</string>
+    <string name="plan_acknowledge">Rozumiem, że wyłączę funkcje opisane przy tych pakietach</string>
+    <string name="plan_empty">Nie ma nic do zmiany</string>
+    <string name="plan_empty_body">Telefon jest już w tym stanie.</string>
+    <string name="plan_building">Porównuję kopię z telefonem…</string>
+    <string name="plan_baseline">Zapisuję Punkt Zero</string>
+    <string name="plan_snapshot">Zapisuję kopię przed zmianami</string>
+    <string name="plan_progress">%1$d z %2$d</string>
+    <string name="plan_keep_open">Możesz schować aplikację, zmiany dokończą się same. Nie zamykaj Shizuku.</string>
+    <string name="plan_result_ok">Gotowe</string>
+    <string name="plan_result_partial">Zrobione częściowo</string>
+    <string name="plan_result_failed">Nie udało się</string>
+    <string name="plan_result_undo">Cofnij wszystko</string>
+    <string name="plan_result_undo_failed">Nie wszystko udało się cofnąć. Otwórz Kopie i przywróć Punkt Zero.</string>
+    <string name="plan_result_firmware">Producent zablokował te pakiety w tej wersji systemu. Dla nich zostaje ograniczenie w tle.</string>
+    <string name="plan_result_reboot">Uruchom telefon ponownie i sprawdź, czy wszystko działa. Dopiero potem zmieniaj kolejne rzeczy.</string>
+    <string name="fail_shizuku">Shizuku przerwało połączenie. Uruchom je i spróbuj ponownie.</string>
+    <string name="fail_scan">Telefon nie zwrócił listy pakietów. Spróbuj ponownie za chwilę.</string>
+    <string name="fail_storage">Nie udało się zapisać danych. Sprawdź wolne miejsce. Nic nie zostało zmienione.</string>
+
+    <!-- Snackbary -->
+    <string name="snack_done">%1$s: %2$s</string>
+    <string name="snack_undone">Cofnięto</string>
+    <string name="snack_protected">%1$s jest teraz chronione</string>
+    <string name="snack_unprotected">%1$s nie jest już chronione</string>
+    <string name="snack_saved">Zapisano w Pobrane/LekkOS</string>
+    <string name="snack_copied">Skopiowano do schowka</string>
+    <string name="snack_snapshot">Zapisano kopię</string>
+    <string name="snack_deleted">Usunięto kopię</string>
+    <string name="snack_imported">Zaimportowano kopię</string>
+    <string name="snack_import_failed">Ten plik nie jest kopią LekkOS</string>
+    <string name="snack_export_failed">Nie udało się zapisać pliku</string>
+    <string name="snack_catalog">Baza pakietów: wersja %1$d</string>
+    <string name="snack_need_shizuku">Najpierw połącz Shizuku</string>
+    <string name="snack_crash">LekkOS poprzednio przestał działać</string>
+    <string name="snack_crash_action">Raport</string>
+
+    <!-- Raporty -->
+    <string name="reports_title">Raporty</string>
+    <string name="reports_before_after">Przed i po</string>
+    <string name="reports_before">Przed</string>
+    <string name="reports_after">Po</string>
+    <string name="reports_empty_title">Nie ma jeszcze czego porównać</string>
+    <string name="reports_empty_body">Po pierwszym skanie i pierwszych zmianach zobaczysz tu różnicę.</string>
+    <string name="reports_better">lepiej</string>
+    <string name="reports_worse">gorzej</string>
+    <string name="reports_same">bez zmian</string>
+    <string name="reports_preliminary">Tempo wybudzeń jest wstępne. Miarodajne będzie, gdy między skanami minie co najmniej 30 minut.</string>
+    <string name="reports_history">Historia zmian</string>
+    <string name="reports_history_empty">Historia pojawi się po pierwszej zmianie.</string>
+    <string name="reports_export">Eksportuj raport</string>
+    <string name="reports_result">Udane: %1$d, nieudane: %2$d</string>
+    <string name="reports_undo_session">Cofnij tę sesję</string>
+    <string name="session_missing">Tej sesji nie ma już w historii</string>
+
+    <!-- Eksport -->
+    <string name="export_report">Raport z audytu</string>
+    <string name="export_snapshot">Kopia stanu</string>
+    <string name="export_rescue">Skrypt ratunkowy</string>
+    <string name="export_rescue_body">Zapisz oba pliki na komputerze z ADB, zanim cokolwiek zmienisz. Przywrócą pakiety nawet wtedy, gdy telefon nie uruchomi LekkOS.</string>
+    <string name="export_bug">Raport błędu</string>
+    <string name="export_markdown">Markdown</string>
+    <string name="export_html">HTML</string>
+    <string name="export_json">JSON</string>
+    <string name="export_share">Udostępnij</string>
+    <string name="export_save">Zapisz w Pobranych</string>
+    <string name="export_copy">Kopiuj</string>
+
+    <!-- Kopie -->
+    <string name="safety_title">Kopie i bezpieczeństwo</string>
+    <string name="baseline_title">Punkt Zero</string>
+    <string name="baseline_body">Stan telefonu sprzed pierwszej zmiany. LekkOS nigdy go sam nie usuwa.</string>
+    <string name="baseline_missing">Jeszcze go nie ma. Powstanie sam przed pierwszą zmianą, ale lepiej zrobić go teraz i zapisać skrypt na komputerze.</string>
+    <string name="baseline_create">Utwórz Punkt Zero</string>
+    <string name="baseline_info">%1$s, aktywne pakiety: %2$d</string>
+    <string name="baseline_restore">Przywróć do Punktu Zero</string>
+    <string name="rescue_action">Skrypt ratunkowy</string>
+    <string name="snapshots_title">Kopie</string>
+    <string name="snapshots_empty">Każda zmiana zapisze tu kopię stanu sprzed niej.</string>
+    <string name="snapshot_create">Zrób kopię teraz</string>
+    <string name="snapshot_import">Importuj kopię</string>
+    <string name="snapshot_manual">Kopia ręczna</string>
+    <string name="snapshot_imported">Kopia z pliku</string>
+    <string name="snapshot_session">Przed zmianą: %1$s</string>
+    <string name="snapshot_active">Aktywne pakiety: %1$d</string>
+    <string name="snapshot_delete_title">Usunąć tę kopię?</string>
+    <string name="snapshot_delete_body">Nie da się tego cofnąć. Punkt Zero zostaje.</string>
+    <string name="protected_title">Chronione przeze mnie</string>
+    <string name="protected_empty">Lista jest pusta. Pakiet dodasz przyciskiem „Chroń” w jego szczegółach.</string>
+    <string name="protected_remove">Usuń %1$s z chronionych</string>
+    <string name="art_title">Po aktualizacji systemu</string>
+    <string name="art_body">OTA kasuje zoptymalizowany kod aplikacji i telefon bywa wolniejszy przez kilka dni. To przyspiesza powrót do normy.</string>
+    <string name="art_action">Optymalizuj ART</string>
+    <string name="catalog_title">Baza pakietów</string>
+    <string name="catalog_body">Wersja %1$d, opisanych pakietów: %2$d</string>
+    <string name="catalog_none">Bazę wybierze pierwszy skan.</string>
+    <string name="catalog_import">Importuj nowszą</string>
+    <string name="catalog_problem_not_newer">Ten plik nie jest nowszy od obecnej bazy</string>
+    <string name="catalog_problem_platform">Ta baza jest dla innego systemu</string>
+    <string name="catalog_problem_conflict">Baza próbuje osłabić ochronę pakietów krytycznych, więc została odrzucona</string>
+    <string name="catalog_problem_invalid">To nie jest poprawna baza LekkOS</string>
+    <string name="appearance_title">Wygląd</string>
+    <string name="theme_system">System</string>
+    <string name="theme_dark">Ciemny</string>
+    <string name="theme_amoled">AMOLED</string>
+    <string name="theme_light">Jasny</string>
+    <string name="dynamic_color">Kolory z tapety</string>
+    <string name="language_title">Język</string>
+    <string name="language_pl">Polski</string>
+    <string name="language_en">English</string>
+    <string name="bug_title">Raport błędu</string>
+    <string name="bug_body">Dziennik i ostatnia awaria bez identyfikatorów, kont i nazw Twoich prywatnych aplikacji. Zobaczysz całość przed wysłaniem.</string>
+    <string name="bug_action">Przygotuj raport</string>
+    <string name="about">LekkOS %1$s. Bez internetu, bez reklam, bez zbierania danych.</string>
+
+    <plurals name="profile_count">
+        <item quantity="one">%d pakiet</item>
+        <item quantity="few">%d pakiety</item>
+        <item quantity="many">%d pakietów</item>
+        <item quantity="other">%d pakietu</item>
+    </plurals>
+    <plurals name="selected_count">
+        <item quantity="one">Zaznaczono %d</item>
+        <item quantity="few">Zaznaczono %d</item>
+        <item quantity="many">Zaznaczono %d</item>
+        <item quantity="other">Zaznaczono %d</item>
+    </plurals>
+    <plurals name="plan_run_freeze">
+        <item quantity="one">Zamroź %d pakiet</item>
+        <item quantity="few">Zamroź %d pakiety</item>
+        <item quantity="many">Zamroź %d pakietów</item>
+        <item quantity="other">Zamroź %d pakietu</item>
+    </plurals>
+    <plurals name="plan_run_uninstall">
+        <item quantity="one">Odinstaluj %d pakiet</item>
+        <item quantity="few">Odinstaluj %d pakiety</item>
+        <item quantity="many">Odinstaluj %d pakietów</item>
+        <item quantity="other">Odinstaluj %d pakietu</item>
+    </plurals>
+    <plurals name="plan_run_restrict">
+        <item quantity="one">Ogranicz %d pakiet</item>
+        <item quantity="few">Ogranicz %d pakiety</item>
+        <item quantity="many">Ogranicz %d pakietów</item>
+        <item quantity="other">Ogranicz %d pakietu</item>
+    </plurals>
+    <plurals name="plan_run_restore">
+        <item quantity="one">Wykonaj %d zmianę</item>
+        <item quantity="few">Wykonaj %d zmiany</item>
+        <item quantity="many">Wykonaj %d zmian</item>
+        <item quantity="other">Wykonaj %d zmiany</item>
+    </plurals>
+    <plurals name="plan_run_art">
+        <item quantity="one">Optymalizuj %d aplikację</item>
+        <item quantity="few">Optymalizuj %d aplikacje</item>
+        <item quantity="many">Optymalizuj %d aplikacji</item>
+        <item quantity="other">Optymalizuj %d aplikacji</item>
+    </plurals>
+    <plurals name="batch_description">
+        <item quantity="one">%d pakiet</item>
+        <item quantity="few">%d pakiety</item>
+        <item quantity="many">%d pakietów</item>
+        <item quantity="other">%d pakietu</item>
+    </plurals>
+</resources>

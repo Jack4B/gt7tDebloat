@@ -37,6 +37,9 @@ class FakePhone : ShellRunner {
     var permissionMonitoring = false
     var dieAfterWrites = Int.MAX_VALUE
     var alarmDump = ""
+
+    /** Odpowiedzi na pozostałe komendy, po pełnym tekście komendy. */
+    val dumps = HashMap<String, String>()
     var props = mapOf(
         "ro.product.brand" to "realme",
         "ro.product.model" to "RMX0000",
@@ -111,6 +114,8 @@ class FakePhone : ShellRunner {
                 if (last.startsWith("+")) doze += last.drop(1) else doze -= last.drop(1)
             }
             line == "dumpsys alarm" -> ok(alarmDump)
+            line.startsWith("cmd package compile") -> ok("Success")
+            line in dumps -> ok(dumps.getValue(line))
             else -> ShellResult(1, "", "not simulated")
         }
     }
