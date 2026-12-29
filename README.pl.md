@@ -79,8 +79,10 @@ Pakiety krytyczne są zablokowane w kodzie, a import nowej bazy nie może tego z
 
 ## Inne systemy
 
-Następny w planie jest HyperOS: [docs/PLATFORMY.md](docs/PLATFORMY.md). Na nierozpoznanym systemie
-aplikacja tylko czyta i przywraca.
+HyperOS i MIUI są rozpoznawane, ale tylko do odczytu: skan, kopie i przywracanie działają, zamrażanie nie, bo
+nie ma jeszcze listy pakietów krytycznych. Na telefonie Xiaomi nikt tego jeszcze nie sprawdził. Jeśli masz taki
+telefon, po skanie dotknij **Zbierz próbkę** i dołącz plik do zgłoszenia; najpierw zobaczysz całą jego treść.
+Plan: [docs/PLATFORMY.md](docs/PLATFORMY.md). Każdy inny system też działa tylko do odczytu.
 
 ## Budowanie
 

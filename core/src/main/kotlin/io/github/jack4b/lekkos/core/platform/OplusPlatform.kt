@@ -7,6 +7,7 @@ import io.github.jack4b.lekkos.core.model.RomRegion
 object OplusPlatform : OemPlatform {
     override val id = "oplus"
     override val displayName = "ColorOS / realme UI / OxygenOS"
+    override val support = SupportLevel.FULL
     override val catalogAsset = "oplus_packages.json"
     override val unlockHint = ShellUnlockHint.OPLUS_PERMISSION_MONITORING
 

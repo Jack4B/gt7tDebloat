@@ -79,8 +79,10 @@ Critical packages are locked in code and an imported database can't change that.
 
 ## Other systems
 
-HyperOS is next: [docs/PLATFORMY.md](docs/PLATFORMY.md) (Polish). On an unrecognised system the app only reads
-and restores.
+HyperOS and MIUI are recognised, but read-only: scanning, backups and restoring work, freezing does not, because
+there is no list of critical packages yet. It has not been tried on a Xiaomi phone. If you have one, tap
+**Collect a sample** after a scan and attach the file to an issue; you see all of it first.
+Roadmap: [docs/PLATFORMY.md](docs/PLATFORMY.md) (Polish). Any other system is read-only too.
 
 ## Build
 

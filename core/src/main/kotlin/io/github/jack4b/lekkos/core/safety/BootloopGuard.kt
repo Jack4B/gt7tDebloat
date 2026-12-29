@@ -38,7 +38,7 @@ enum class ProtectionReason {
     /** Nieznany pakiet systemowy: wolno go zamrozić na próbę, ale nie odinstalować. */
     UNKNOWN_FREEZE_ONLY,
 
-    /** Nierozpoznany system: brak listy czerwonych linii, więc tylko odczyt i przywracanie. */
+    /** Nierozpoznany albo dopiero dodawany system: brak listy czerwonych linii, więc tylko odczyt i przywracanie. */
     UNSUPPORTED_PLATFORM,
 
     NOT_FOUND,

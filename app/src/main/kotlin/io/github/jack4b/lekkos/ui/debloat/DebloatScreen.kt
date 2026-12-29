@@ -50,6 +50,7 @@ import io.github.jack4b.lekkos.ui.components.ShimmerList
 @Composable
 fun DebloatScreen(
     state: DebloatState,
+    canChange: Boolean,
     scanning: Boolean,
     padding: PaddingValues,
     onSearch: (String) -> Unit,
@@ -103,11 +104,13 @@ fun DebloatScreen(
                 }
             }
         }
+        // Przywracać wolno zawsze, wyłączać tylko na w pełni obsługiwanym systemie.
+        val selectable = canChange || state.filter == PackageFilter.INACTIVE
         items(state.items, key = { it.name.value }) { item ->
             PackageCard(
                 item = item,
                 onClick = { if (state.selecting && item.protection == null) onToggle(item.name) else onPackage(item) },
-                selected = item.name in state.selected,
+                selected = (item.name in state.selected).takeIf { selectable },
                 onToggle = { onToggle(item.name) },
                 modifier = Modifier.animateItem(),
             )
@@ -166,7 +169,7 @@ private fun Filters(state: DebloatState, onFilter: (PackageFilter) -> Unit) {
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         modifier = Modifier.horizontalScroll(rememberScrollState()),
     ) {
-        PackageFilter.entries.forEach { filter ->
+        state.filters.forEach { filter ->
             FilterChip(
                 selected = filter == state.filter,
                 onClick = { onFilter(filter) },

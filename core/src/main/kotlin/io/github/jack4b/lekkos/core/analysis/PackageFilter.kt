@@ -6,12 +6,12 @@ import io.github.jack4b.lekkos.core.model.Risk
 import io.github.jack4b.lekkos.core.safety.ProtectionReason
 
 /** Filtry listy pakietów. Kolejność jest kolejnością chipów na ekranie. */
-enum class PackageFilter(private val rule: (PackageAudit) -> Boolean) {
-    RECOMMENDED({ it.isActiveBloat && it.risk!! <= Risk.RECOMMENDED }),
+enum class PackageFilter(private val rule: (PackageAudit) -> Boolean, private val needsCatalog: Boolean = false) {
+    RECOMMENDED({ it.isActiveBloat && it.risk!! <= Risk.RECOMMENDED }, needsCatalog = true),
     BACKGROUND({ it.pkg.state == PackageState.ENABLED && it.protection == null && it.metrics.hasAnyActivity }),
-    ADS({ it.canClean(Category.ADS) }),
-    TELEMETRY({ it.canClean(Category.TELEMETRY) }),
-    AI({ it.canClean(Category.AI) }),
+    ADS({ it.canClean(Category.ADS) }, needsCatalog = true),
+    TELEMETRY({ it.canClean(Category.TELEMETRY) }, needsCatalog = true),
+    AI({ it.canClean(Category.AI) }, needsCatalog = true),
     INACTIVE({ it.pkg.state != PackageState.ENABLED && !it.pkg.isOverlay }),
     PROTECTED({ it.protection != null && it.protection != ProtectionReason.OVERLAY }),
     ALL({ true }),
@@ -20,6 +20,9 @@ enum class PackageFilter(private val rule: (PackageAudit) -> Boolean) {
     fun matches(item: PackageAudit): Boolean = rule(item)
 
     companion object {
+        /** Bez bazy pakietów filtry „Zalecane” czy „Reklamy” byłyby zawsze puste. */
+        fun available(rated: Boolean): List<PackageFilter> = entries.filter { rated || !it.needsCatalog }
+
         /** Wpisany tekst przeszukuje wszystko: ktoś, kto zna nazwę, nie powinien zgadywać filtra. */
         fun select(packages: List<PackageAudit>, filter: PackageFilter, query: String): List<PackageAudit> {
             val text = query.trim()

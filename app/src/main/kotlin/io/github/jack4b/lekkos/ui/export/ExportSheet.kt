@@ -61,6 +61,7 @@ fun ExportContent(
                     is ExportRequest.SnapshotFile -> R.string.export_snapshot
                     is ExportRequest.Rescue -> R.string.export_rescue
                     is ExportRequest.Bug -> R.string.export_bug
+                    is ExportRequest.Sample -> R.string.sample_title
                 },
             ),
             style = MaterialTheme.typography.headlineSmall,

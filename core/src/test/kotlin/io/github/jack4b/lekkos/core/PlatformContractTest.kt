@@ -2,10 +2,14 @@ package io.github.jack4b.lekkos.core
 
 import io.github.jack4b.lekkos.core.catalog.CatalogParser
 import io.github.jack4b.lekkos.core.model.RomRegion
+import io.github.jack4b.lekkos.core.platform.HyperOsPlatform
 import io.github.jack4b.lekkos.core.platform.OplusPlatform
 import io.github.jack4b.lekkos.core.platform.PlatformRegistry
+import io.github.jack4b.lekkos.core.platform.RomInfo
+import io.github.jack4b.lekkos.core.platform.canModify
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -21,15 +25,19 @@ class PlatformContractTest {
         assertEquals(PlatformRegistry.all.size, PlatformRegistry.all.map { it.id }.toSet().size)
         PlatformRegistry.all.forEach { platform ->
             assertTrue(platform.id, platform.id.matches(Regex("[a-z0-9_]+")))
-            val catalog = CatalogParser.parse(asset(platform.catalogAsset), expectedPlatform = platform.id)
-            assertTrue(platform.id, catalog.packages.isNotEmpty())
             assertEquals(platform, PlatformRegistry.byId(platform.id))
+            platform.catalogAsset?.let { file ->
+                val catalog = CatalogParser.parse(asset(file), expectedPlatform = platform.id)
+                assertTrue(platform.id, catalog.packages.isNotEmpty())
+            }
         }
     }
 
     @Test
-    fun `kazda platforma chroni swoj launcher i rdzen`() {
-        PlatformRegistry.all.forEach { platform ->
+    fun `sprzatac wolno dopiero z baza i czerwonymi liniami`() {
+        PlatformRegistry.all.filter { it.canModify }.forEach { platform ->
+            assertNotNull("${platform.id}: brak bazy", platform.catalogAsset)
+            assertNotNull("${platform.id}: brak instrukcji odblokowania", platform.unlockHint)
             assertTrue("${platform.id}: za krótka lista", platform.criticalRules.exactNames.size >= 10)
             assertTrue("${platform.id}: brak launchera", platform.criticalRules.exactNames.any { "launcher" in it || it.endsWith(".home") })
             assertTrue("${platform.id}: brak pakietów ART", platform.artPackages.isNotEmpty())
@@ -39,7 +47,17 @@ class PlatformContractTest {
     @Test
     fun `wykrywanie nie myli systemow`() {
         assertNull(PlatformRegistry.detect(emptyMap()))
-        assertNull(PlatformRegistry.detect(mapOf("ro.product.brand" to "Xiaomi", "ro.mi.os.version.name" to "OS3.0")))
+        assertNull(PlatformRegistry.detect(mapOf("ro.product.brand" to "Xiaomi"))) // np. Android One
+        // LineageOS na telefonie Xiaomi: numer i region są, nazwy wersji HyperOS nie ma.
+        assertNull(
+            PlatformRegistry.detect(
+                mapOf(
+                    "ro.product.brand" to "Xiaomi", "ro.mi.os.version.code" to "3",
+                    "ro.mi.os.version.incremental" to "OS3.0.4.0.WNEMIXM", "ro.miui.build.region" to "global",
+                ),
+            ),
+        )
+        assertEquals(HyperOsPlatform, PlatformRegistry.detect(hyperOsProps))
         assertNull(PlatformRegistry.detect(mapOf("ro.product.brand" to "realme"))) // realme z obcym ROM-em
         assertEquals(OplusPlatform, PlatformRegistry.detect(FakePhone().props))
     }
@@ -55,6 +73,29 @@ class PlatformContractTest {
         assertEquals(RomRegion.CHINA, OplusPlatform.describe(base + ("ro.build.display.id" to "PYB110_17.0.0.1(CN01)")).region)
         assertEquals("realme UI", OplusPlatform.describe(base + ("ro.build.version.oplusrom" to "V16.0.0")).name)
         assertEquals("OxygenOS", OplusPlatform.describe(base + ("ro.product.brand" to "OnePlus")).name)
+    }
+
+    @Test
+    fun `hyperos i miui wersja region i kompilacja`() {
+        fun hyper(name: String, build: String, vararg more: Pair<String, String>) =
+            HyperOsPlatform.describe(mapOf("ro.mi.os.version.name" to name, "ro.mi.os.version.incremental" to build, *more))
+
+        assertEquals(RomInfo("HyperOS", "2.0.204.0", RomRegion.GLOBAL, "OS2.0.204.0.VGPMIXM"), hyper("OS2.0", "OS2.0.204.0.VGPMIXM"))
+        assertEquals(RomInfo("HyperOS", "2.0.203.0", RomRegion.CHINA, "OS2.0.203.0.VMCCNXM"), hyper("OS2.0", "OS2.0.203.0.VMCCNXM"))
+        assertEquals(RomRegion.GLOBAL, hyper("OS2.0", "OS2.0.207.0.VMWEUXM").region)
+        // Chińska wersja testowa: zamiast numeru data, więc region mówi tylko osobny klucz.
+        assertEquals(RomInfo("HyperOS", "1.0", RomRegion.CHINA, "23.9.28"), hyper("OS1.0", "23.9.28", "ro.miui.build.region" to "cn"))
+        // HyperOS 1 podaje w starych kluczach numer MIUI „816”.
+        assertEquals("1.0.6.0", hyper("OS1.0", "OS1.0.6.0.UNRMIXM", "ro.miui.ui.version.name" to "V816").version)
+        assertEquals(RomRegion.UNKNOWN, HyperOsPlatform.describe(mapOf("ro.mi.os.version.name" to "OS3.0")).region)
+
+        fun miui(vararg props: Pair<String, String>) = HyperOsPlatform.describe(mapOf(*props))
+        assertEquals(
+            RomInfo("MIUI", "14.0.5.0", RomRegion.CHINA, "V14.0.5.0.TMACNXM"),
+            miui("ro.miui.ui.version.name" to "V140", "ro.build.version.incremental" to "V14.0.5.0.TMACNXM"),
+        )
+        assertEquals("12.5", miui("ro.miui.ui.version.name" to "V125").version)
+        assertEquals("11", miui("ro.miui.ui.version.name" to "V11").version)
     }
 
     @Test

@@ -61,7 +61,7 @@ class AnalysisAndReportTest {
         phone.apps.getValue("com.opos.ads").state = PackageState.DISABLED
         host.uptime += 3_600_000
         alarms(41)
-        val comparison = AuditComparator.compare(before, audit())
+        val comparison = AuditComparator.compare(before, audit())!!
         val wakeups = comparison.rows.single { it.metric == ComparedMetric.WAKEUPS_PER_HOUR }
         assertTrue(comparison.wakeupsReliable)
         assertEquals(20.0, wakeups.before, 0.001)
@@ -74,7 +74,7 @@ class AnalysisAndReportTest {
         alarms(40)
         val before = audit()
         host.uptime += 60_000
-        assertFalse(AuditComparator.compare(before, audit()).wakeupsReliable)
+        assertFalse(AuditComparator.compare(before, audit())!!.wakeupsReliable)
     }
 
     @Test

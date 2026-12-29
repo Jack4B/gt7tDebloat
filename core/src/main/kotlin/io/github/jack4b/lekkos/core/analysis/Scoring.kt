@@ -75,7 +75,7 @@ object Summarizer {
             totalRamKb = totalRamKb,
             freeRamKb = freeRamKb,
             screenOffDischargeMah = screenOffDischargeMah,
-            healthScore = HealthScore.of(packages),
+            healthScore = if (known.isEmpty()) null else HealthScore.of(packages),
         )
     }
 }

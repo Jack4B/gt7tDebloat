@@ -19,6 +19,7 @@ data class DebloatState(
     val hasReport: Boolean = false,
     val query: String = "",
     val filter: PackageFilter = PackageFilter.RECOMMENDED,
+    val filters: List<PackageFilter> = PackageFilter.entries,
     val items: List<PackageAudit> = emptyList(),
     val counts: Map<PackageFilter, Int> = emptyMap(),
     val selected: Set<PackageName> = emptySet(),
@@ -34,12 +35,15 @@ class DebloatViewModel(private val audits: AuditController) : ViewModel() {
 
     val state: StateFlow<DebloatState> = combine(audits.latest, input, selected) { report, input, selected ->
         val packages = report?.packages.orEmpty()
+        val filters = PackageFilter.available(rated = report?.rated != false)
+        val filter = input.filter.takeIf { it in filters } ?: PackageFilter.BACKGROUND
         DebloatState(
             hasReport = report != null,
             query = input.query,
-            filter = input.filter,
-            items = PackageFilter.select(packages, input.filter, input.query),
-            counts = PackageFilter.entries.associateWith { filter -> packages.count(filter::matches) },
+            filter = filter,
+            filters = filters,
+            items = PackageFilter.select(packages, filter, input.query),
+            counts = filters.associateWith { filter -> packages.count(filter::matches) },
             selected = selected,
         )
     }.flowOn(Dispatchers.Default).stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), DebloatState())

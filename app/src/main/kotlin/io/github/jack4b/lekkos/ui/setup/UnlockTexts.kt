@@ -13,4 +13,5 @@ class UnlockTexts(@param:StringRes val title: Int, @param:StringRes val steps: I
 fun unlockTexts(platform: OemPlatform?): UnlockTexts = when ((platform ?: PlatformRegistry.all.first()).unlockHint) {
     ShellUnlockHint.OPLUS_PERMISSION_MONITORING ->
         UnlockTexts(R.string.setup_step_monitoring, R.string.setup_step_monitoring_body, R.string.blocked_body)
+    null -> UnlockTexts(R.string.setup_step_writes, R.string.setup_step_writes_body, R.string.blocked_body_generic)
 }

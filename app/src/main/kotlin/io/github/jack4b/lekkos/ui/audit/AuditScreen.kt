@@ -36,6 +36,8 @@ import io.github.jack4b.lekkos.ScanState
 import io.github.jack4b.lekkos.SessionState
 import io.github.jack4b.lekkos.core.analysis.AuditReport
 import io.github.jack4b.lekkos.core.analysis.PackageAudit
+import io.github.jack4b.lekkos.core.model.PackageState
+import io.github.jack4b.lekkos.core.analysis.PackageFilter
 import io.github.jack4b.lekkos.core.catalog.Profile
 import io.github.jack4b.lekkos.core.engine.ScanStep
 import io.github.jack4b.lekkos.core.model.RomRegion
@@ -63,6 +65,7 @@ fun AuditScreen(
     padding: PaddingValues,
     onScan: () -> Unit,
     onSetup: () -> Unit,
+    onSample: () -> Unit,
     onBackups: () -> Unit,
     onProfile: (Profile, List<PackageAudit>) -> Unit,
     onPackage: (PackageAudit) -> Unit,
@@ -89,14 +92,14 @@ fun AuditScreen(
         },
     ) {
         item { Header(state, onSetup, onBackups) }
-        notices(state, onSetup)
+        notices(state, onSetup, onSample)
         item(key = "hero") { Hero(state) }
 
         if (report == null) {
             if (scanning) item { ShimmerList(rows = 3) }
             return@ScreenList
         }
-        if (state.platform != null) {
+        if (state.canModify) {
             item { SectionTitle(stringResource(R.string.audit_profiles)) }
             item {
                 Text(
@@ -108,8 +111,10 @@ fun AuditScreen(
             item { Profiles(state, onProfile) }
         }
 
-        val top = report.packages.filter { it.isActiveBloat }.sortedByDescending { it.impact }.take(TOP_COUNT)
-        item { SectionTitle(stringResource(R.string.audit_top)) }
+        val top = report.packages
+            .filter { if (report.rated) it.isActiveBloat else PackageFilter.BACKGROUND.matches(it) }
+            .sortedByDescending { it.impact }.take(TOP_COUNT)
+        item { SectionTitle(stringResource(if (report.rated) R.string.audit_top else R.string.audit_top_unrated)) }
         if (top.isEmpty()) {
             item { Text(stringResource(R.string.audit_top_empty), color = MaterialTheme.colorScheme.onSurfaceVariant) }
         } else {
@@ -171,7 +176,7 @@ private fun shizukuLabel(state: ShizukuState): Int = when (state) {
     ShizukuState.NotInstalled -> R.string.shizuku_not_installed
 }
 
-private fun LazyListScope.notices(state: AppState, onSetup: () -> Unit) {
+private fun LazyListScope.notices(state: AppState, onSetup: () -> Unit, onSample: () -> Unit) {
     if (!state.ready) {
         item(key = "setup") {
             NoticeCard(
@@ -193,9 +198,15 @@ private fun LazyListScope.notices(state: AppState, onSetup: () -> Unit) {
             )
         }
     }
-    if (state.report != null && state.platform == null) {
+    if (state.report != null && !state.canModify) {
         item(key = "unsupported") {
-            NoticeCard(stringResource(R.string.unsupported_title), stringResource(R.string.unsupported_body))
+            val name = state.platform?.displayName
+            NoticeCard(
+                title = if (name == null) stringResource(R.string.unsupported_title) else stringResource(R.string.read_only_title, name),
+                body = stringResource(if (name == null) R.string.unsupported_body else R.string.read_only_body),
+                action = stringResource(R.string.sample_action),
+                onAction = onSample,
+            )
         }
     }
     (state.scan as? ScanState.Failed)?.let { failed ->
@@ -281,6 +292,7 @@ private fun stepLabel(step: ScanStep): Int = when (step) {
 @Composable
 private fun HeroResult(report: AuditReport) {
     val s = report.summary
+    val score = s.healthScore
     val texts = LekkosTheme.texts
     val rom = report.device.romName
     val title = if (rom.isBlank()) {
@@ -289,15 +301,17 @@ private fun HeroResult(report: AuditReport) {
         stringResource(R.string.audit_health, "$rom ${report.device.romVersion.substringBefore('.')}".trim())
     }
     Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
-        Row(horizontalArrangement = Arrangement.spacedBy(20.dp), verticalAlignment = Alignment.CenterVertically) {
-            HealthGauge(s.healthScore, "$title: ${s.healthScore}/100", size = 128.dp)
+        if (score == null) {
+            Text(stringResource(R.string.audit_unrated_title), style = MaterialTheme.typography.headlineSmall)
+        } else Row(horizontalArrangement = Arrangement.spacedBy(20.dp), verticalAlignment = Alignment.CenterVertically) {
+            HealthGauge(score, "$title: $score/100", size = 128.dp)
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(title, style = MaterialTheme.typography.titleMedium)
                 Text(
                     stringResource(
                         when {
-                            s.healthScore >= 85 -> R.string.audit_verdict_clean
-                            s.healthScore >= 55 -> R.string.audit_verdict_ok
+                            score >= 85 -> R.string.audit_verdict_clean
+                            score >= 55 -> R.string.audit_verdict_ok
                             else -> R.string.audit_verdict_heavy
                         },
                     ),
@@ -306,9 +320,15 @@ private fun HeroResult(report: AuditReport) {
             }
         }
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            Stat("${s.activeBloat}", R.string.audit_stat_bloat, Modifier.weight(1f))
-            s.bloatRamKb?.let { Stat(texts.megabytes(it), R.string.audit_stat_ram, Modifier.weight(1f)) }
-            s.bloatWakeupsPerHour?.let { Stat("${it.roundToInt()}", R.string.audit_stat_wakeups, Modifier.weight(1f)) }
+            if (score == null) {
+                Stat("${report.packages.count { it.pkg.state == PackageState.ENABLED }}", R.string.audit_stat_enabled, Modifier.weight(1f))
+                Stat("${report.packages.count(PackageFilter.BACKGROUND::matches)}", R.string.audit_stat_background, Modifier.weight(1f))
+                s.freeRamKb?.let { Stat(texts.megabytes(it), R.string.audit_stat_free_ram, Modifier.weight(1f)) }
+            } else {
+                Stat("${s.activeBloat}", R.string.audit_stat_bloat, Modifier.weight(1f))
+                s.bloatRamKb?.let { Stat(texts.megabytes(it), R.string.audit_stat_ram, Modifier.weight(1f)) }
+                s.bloatWakeupsPerHour?.let { Stat("${it.roundToInt()}", R.string.audit_stat_wakeups, Modifier.weight(1f)) }
+            }
         }
         Text(stringResource(R.string.audit_scanned_at, formatTime(report.createdAt)), style = MaterialTheme.typography.bodySmall)
         if (report.missingSources.isNotEmpty()) {

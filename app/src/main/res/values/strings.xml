@@ -43,6 +43,8 @@
     <string name="setup_step_permission_denied">Zgoda została odrzucona na stałe. Otwórz Shizuku › Autoryzowane aplikacje i włącz LekkOS.</string>
     <string name="setup_step_monitoring">Wyłącz monitorowanie uprawnień</string>
     <string name="setup_step_monitoring_body">ColorOS, realme UI i OxygenOS domyślnie blokują zmiany z powłoki. W Opcjach programisty włącz przełącznik „Wyłącz monitorowanie uprawnień”.</string>
+    <string name="setup_step_writes">Zgoda na zmiany z powłoki</string>
+    <string name="setup_step_writes_body">Ten system odrzuca zmiany z powłoki. Do skanowania i tworzenia kopii ta zgoda nie jest potrzebna.</string>
     <string name="setup_open_shizuku">Otwórz Shizuku</string>
     <string name="setup_open_developer">Otwórz opcje programisty</string>
     <string name="setup_request">Poproś o zgodę</string>
@@ -52,8 +54,14 @@
     <string name="setup_all_done_body">LekkOS może czytać stan telefonu i wprowadzać zmiany.</string>
     <string name="blocked_title">Telefon blokuje zmiany</string>
     <string name="blocked_body">Skan działa, ale system odrzuca zamrażanie. W Opcjach programisty włącz „Wyłącz monitorowanie uprawnień”, a potem wróć tutaj.</string>
+    <string name="blocked_body_generic">Skan działa, ale system odrzuca zmiany, więc przywracanie na razie też nie zadziała.</string>
     <string name="unsupported_title">Ten system nie jest jeszcze obsługiwany</string>
-    <string name="unsupported_body">LekkOS zna na razie ColorOS, realme UI i OxygenOS. Bez listy pakietów krytycznych nie pozwala niczego wyłączać. Skan, kopie i przywracanie działają.</string>
+    <string name="unsupported_body">LekkOS sprząta na razie ColorOS, realme UI i OxygenOS, a HyperOS i MIUI tylko odczytuje. Bez listy pakietów krytycznych nie pozwala niczego wyłączać. Skan, kopie i przywracanie działają.</string>
+    <string name="read_only_title">%1$s: na razie tylko odczyt</string>
+    <string name="read_only_body">LekkOS rozpoznaje ten system, ale nie ma jeszcze listy pakietów krytycznych, więc niczego nie wyłączy. Skan, kopie i przywracanie działają. Próbka danych z telefonu pomoże dodać resztę.</string>
+    <string name="sample_title">Próbka danych</string>
+    <string name="sample_body">Wersja systemu, spis pakietów systemowych i fragmenty statystyk, z których korzysta skan. Bez Twoich aplikacji, kont i numerów seryjnych. Nic nie wychodzi z telefonu, dopóki nie udostępnisz pliku.</string>
+    <string name="sample_action">Zbierz próbkę</string>
 
     <!-- Audyt -->
     <string name="audit_title">Audyt systemu</string>
@@ -63,6 +71,11 @@
     <string name="audit_rescan">Skanuj ponownie</string>
     <string name="audit_scanning">Skanuję…</string>
     <string name="audit_empty_title">Sprawdź, co działa w tle</string>
+    <string name="audit_unrated_title">Skan gotowy, bez oceny</string>
+    <string name="audit_top_unrated">Najbardziej aktywne w tle</string>
+    <string name="audit_stat_enabled">włączone pakiety</string>
+    <string name="audit_stat_background">aktywne w tle</string>
+    <string name="audit_stat_free_ram">wolny RAM</string>
     <string name="audit_empty_body">Skan tylko czyta dane i trwa zwykle poniżej minuty. Niczego nie zmienia.</string>
     <string name="audit_verdict_clean">Zbędne pakiety prawie nie działają</string>
     <string name="audit_verdict_ok">Jest kilka rzeczy do uśpienia</string>
@@ -137,6 +150,7 @@
     <string name="details_restricted">Ograniczona w tle</string>
     <string name="details_doze">Na białej liście Doze: może działać przy zgaszonym ekranie</string>
     <string name="details_command">Komenda</string>
+    <string name="details_unknown_read_only">Tego pakietu nie ma jeszcze w bazie, a na tym systemie LekkOS na razie tylko odczytuje dane.</string>
     <string name="details_unknown">Tego pakietu nie ma jeszcze w bazie. Można go zamrozić na próbę i odmrozić, ale nie odinstalować.</string>
     <string name="details_unknown_user">Aplikacja zainstalowana przez Ciebie. Odinstalujesz ją zwykłym sposobem, LekkOS może ją zamrozić lub ograniczyć w tle.</string>
     <string name="details_protect">Chroń</string>

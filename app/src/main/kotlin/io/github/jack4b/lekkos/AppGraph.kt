@@ -7,6 +7,7 @@ import androidx.room3.Room
 import androidx.sqlite.driver.AndroidSQLiteDriver
 import io.github.jack4b.lekkos.core.engine.DeviceInspector
 import io.github.jack4b.lekkos.core.engine.HostFacts
+import io.github.jack4b.lekkos.core.engine.SampleCollector
 import io.github.jack4b.lekkos.core.engine.SessionEngine
 import io.github.jack4b.lekkos.data.AndroidHostFacts
 import io.github.jack4b.lekkos.data.CatalogRepository
@@ -53,6 +54,7 @@ class AppGraph(
     val sessions = SessionController(scope, engine, inspector, history, audits, log, ::newId)
     val preflight = PreflightChecker(scope, shizuku, host, log)
     val messages = MessageBus()
+    val samples = SampleCollector(shizuku, inspector)
     val diagnostics = DiagnosticsReporter(crashDirectory(context), log, history, catalogs)
 
     companion object {

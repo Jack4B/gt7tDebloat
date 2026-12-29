@@ -113,7 +113,7 @@ fun PackageDetailsContent(
                     Pill(stringResource(R.string.details_restricted), R.drawable.ic_bedtime, neutral.container, neutral.content)
                 }
             }
-            Text(description(item, entry), style = MaterialTheme.typography.bodyLarge)
+            Text(description(item, entry, canChange), style = MaterialTheme.typography.bodyLarge)
             item.protection?.let { ReasonRow(R.drawable.ic_lock, texts.protection(it)) }
             if (item.freezeBlocked) ReasonRow(R.drawable.ic_lock, texts.protection(ProtectionReason.FIRMWARE_LOCKED))
             if (item.policy.dozeWhitelisted) ReasonRow(R.drawable.ic_bedtime, stringResource(R.string.details_doze))
@@ -137,9 +137,9 @@ fun PackageDetailsContent(
 }
 
 @Composable
-private fun description(item: PackageAudit, entry: CatalogEntry?): String = when {
+private fun description(item: PackageAudit, entry: CatalogEntry?, canChange: Boolean): String = when {
     entry != null -> if (LekkosTheme.texts.lang == Lang.PL) entry.descriptionPl else entry.descriptionEn
-    item.pkg.system -> stringResource(R.string.details_unknown)
+    item.pkg.system -> stringResource(if (canChange) R.string.details_unknown else R.string.details_unknown_read_only)
     else -> stringResource(R.string.details_unknown_user)
 }
 

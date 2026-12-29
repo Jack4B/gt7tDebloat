@@ -50,7 +50,8 @@ data class AuditSummary(
     val totalRamKb: Long?,
     val freeRamKb: Long?,
     val screenOffDischargeMah: Double?,
-    val healthScore: Int,
+    /** `null`, gdy system nie ma bazy pakietów: „100/100” znaczyłoby wtedy tylko, że nic nie wiemy. */
+    val healthScore: Int?,
 )
 
 @Serializable
@@ -65,4 +66,7 @@ data class AuditReport(
     val dozeState: String?,
     val summary: AuditSummary,
     val packages: List<PackageAudit>,
-)
+) {
+    /** Czy pakiety zostały ocenione, czyli czy ten system ma bazę. */
+    val rated: Boolean get() = summary.healthScore != null
+}

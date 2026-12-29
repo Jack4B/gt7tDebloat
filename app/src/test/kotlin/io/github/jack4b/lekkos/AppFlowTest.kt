@@ -28,6 +28,7 @@ import coil3.annotation.DelicateCoilApi
 import com.github.takahirom.roborazzi.ExperimentalRoborazziApi
 import com.github.takahirom.roborazzi.captureScreenRoboImage
 import io.github.jack4b.lekkos.core.FakePhone
+import io.github.jack4b.lekkos.core.hyperOsPhone
 import io.github.jack4b.lekkos.core.model.PackageState
 import io.github.jack4b.lekkos.data.ThemeMode
 import io.github.jack4b.lekkos.shizuku.ShizukuState
@@ -59,7 +60,7 @@ class AppFlowTest {
     @get:Rule
     val compose = createComposeRule()
 
-    private val phone = demoPhone()
+    private var phone = demoPhone()
     private val shizuku = MutableStateFlow<ShizukuState>(ShizukuState.Ready(2000))
 
     /** Leniwie: aplikacja sprawdza telefon zaraz po starcie, więc test najpierw ustawia jego stan. */
@@ -249,6 +250,47 @@ class AppFlowTest {
         waitFor("Pokaż kroki")
         assertTrue(phone.history.isEmpty())
         shot("11-bez-shizuku")
+    }
+
+    @Test
+    @Config(qualifiers = "pl-w360dp-h800dp-xxhdpi")
+    fun `hyperos tylko do odczytu, z probka danych`() {
+        RuntimeEnvironment.setFontScale(1.3f)
+        phone = hyperOsPhone().apply {
+            app("io.github.jack4b.lekkos", system = false, uid = 10_500, path = "/data/app/lekkos/base.apk")
+        }
+        launch()
+        tap("Skanuj telefon")
+        waitFor("HyperOS / MIUI: na razie tylko odczyt")
+        compose.onNode(hasText("Kondycja", substring = true)).assertDoesNotExist()
+        shot("25-hyperos-audyt")
+        compose.onAllNodes(hasScrollToNodeAction()).onFirst().performScrollToNode(hasText("Najbardziej aktywne w tle"))
+        shot("26-hyperos-audyt-dol")
+
+        tap("Debloat")
+        waitFor("Aktywne w tle", substring = true)
+        compose.onNode(hasText("Zalecane", substring = true)).assertDoesNotExist()
+        compose.onNode(hasContentDescription("Zaznacz", substring = true)).assertDoesNotExist()
+        shot("27-hyperos-debloat")
+        compose.onNode(hasClickAction() and hasText("com.miui.analytics", substring = true)).performClick()
+        waitFor("na tym systemie LekkOS na razie tylko odczytuje", substring = true)
+        compose.onNode(hasText("Zamroź") and hasClickAction()).assertDoesNotExist()
+        shot("28-hyperos-szczegoly")
+    }
+
+    @Test
+    fun `hyperos probka pokazuje sie w calosci przed eksportem`() {
+        phone = hyperOsPhone()
+        launch()
+        tap("Skanuj telefon")
+        waitFor("HyperOS / MIUI: na razie tylko odczyt")
+        tap("Zbierz próbkę")
+        waitFor("[ro.mi.os.version.name]: [OS2.0]", substring = true)
+        compose.onNode(hasText("com.example.chat", substring = true)).assertDoesNotExist()
+        shot("29-hyperos-probka")
+        tap("Eksportuj")
+        waitFor("Zapisz w Pobranych")
+        assertTrue("Skan i próbka niczego nie zmieniają", phone.writes.none { "disable" in it || "uninstall" in it })
     }
 
     @Test

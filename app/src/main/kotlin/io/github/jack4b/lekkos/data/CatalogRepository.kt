@@ -30,10 +30,10 @@ class CatalogRepository(
 
     override suspend fun catalogFor(platformId: String): Catalog? {
         cache[platformId]?.let { return it }
-        val platform = PlatformRegistry.byId(platformId) ?: return null
+        val asset = PlatformRegistry.byId(platformId)?.catalogAsset ?: return null
         return withContext(Dispatchers.IO) {
             val builtIn = CatalogParser.parse(
-                assets.open(platform.catalogAsset).bufferedReader().use { it.readText() },
+                assets.open(asset).bufferedReader().use { it.readText() },
                 expectedPlatform = platformId,
             )
             val best = imported(platformId)?.takeIf { it.version > builtIn.version } ?: builtIn

@@ -118,7 +118,7 @@ fun SafetyScreen(state: AppState, busy: Boolean, padding: PaddingValues, actions
         item { SectionTitle(stringResource(R.string.protected_title)) }
         item { ProtectedList(state, actions) }
 
-        if (state.platform != null) {
+        if (state.canModify) {
             item {
                 ToolCard(
                     icon = R.drawable.ic_rocket_launch,
@@ -333,18 +333,27 @@ private fun <T> Choice(options: List<Pair<T, String>>, selected: T, onSelect: (T
     }
 }
 
-/** Podgląd raportu błędu: użytkownik widzi cały tekst, zanim komukolwiek go wyśle. */
+/** Podgląd raportu lub próbki: właściciel widzi cały tekst, zanim komukolwiek go wyśle. */
 @Composable
-fun BugReportScreen(text: String?, onBack: () -> Unit, onExport: (String) -> Unit) {
-    DetailScreen(stringResource(R.string.bug_title), onBack) { padding ->
+fun TextReportScreen(
+    title: String,
+    body: String,
+    text: String?,
+    onBack: () -> Unit,
+    onExport: (String) -> Unit,
+    failure: String? = null,
+) {
+    DetailScreen(title, onBack) { padding ->
         ScreenList(
             padding = padding,
             bottomAction = text?.let {
                 { PrimaryButton(stringResource(R.string.export), R.drawable.ic_share, { onExport(it) }, Modifier.fillMaxWidth()) }
             },
         ) {
-            item { Text(stringResource(R.string.bug_body), style = MaterialTheme.typography.bodyMedium) }
-            if (text == null) {
+            item { Text(body, style = MaterialTheme.typography.bodyMedium) }
+            if (failure != null) {
+                item { Text(failure, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.error) }
+            } else if (text == null) {
                 item { ShimmerList(rows = 4) }
             } else {
                 item {

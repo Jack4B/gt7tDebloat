@@ -31,6 +31,7 @@ sealed interface ExportRequest {
     data class SnapshotFile(val id: String) : ExportRequest
     data class Rescue(val snapshotId: String) : ExportRequest
     data class Bug(val text: String) : ExportRequest
+    data class Sample(val text: String) : ExportRequest
 }
 
 class ExportViewModel(private val graph: AppGraph) : ViewModel() {
@@ -81,6 +82,7 @@ class ExportViewModel(private val graph: AppGraph) : ViewModel() {
         )
         is ExportRequest.Rescue -> graph.history.snapshot(request.snapshotId)?.let { rescue(it) }.orEmpty()
         is ExportRequest.Bug -> listOf(ExportFile("lekkos-blad-${stamp()}.txt", "text/plain", request.text))
+        is ExportRequest.Sample -> listOf(ExportFile("lekkos-probka-${stamp()}.txt", "text/plain", request.text))
     }
 
     private suspend fun report(session: SessionRecord?, format: ReportFormat, lang: Lang): ExportFile? {

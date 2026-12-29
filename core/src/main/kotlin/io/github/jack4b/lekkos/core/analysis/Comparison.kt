@@ -34,7 +34,9 @@ object AuditComparator {
      * zwykłe odjęcie dwóch skanów nic by nie pokazało. Porównujemy tempo: w obrębie jednego startu
      * liczymy tylko wybudzenia, które przybyły między skanami, a po restarcie średnią od startu.
      */
-    fun compare(before: AuditReport, after: AuditReport): AuditComparison {
+    fun compare(before: AuditReport, after: AuditReport): AuditComparison? {
+        // Wszystkie miary dotyczą zbędnych pakietów, a bez bazy nie wiadomo, które to są.
+        if (!before.rated || !after.rated) return null
         val sameBoot = before.bootCount == after.bootCount && after.uptimeMs > before.uptimeMs
         val windowMs = if (sameBoot) after.uptimeMs - before.uptimeMs else after.uptimeMs
         val reliable = windowMs >= MIN_WINDOW_MS

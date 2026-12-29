@@ -4,6 +4,8 @@ import io.github.jack4b.lekkos.core.analysis.AuditComparison
 import io.github.jack4b.lekkos.core.analysis.AuditReport
 import io.github.jack4b.lekkos.core.analysis.Explainer
 import io.github.jack4b.lekkos.core.analysis.PackageAudit
+import io.github.jack4b.lekkos.core.analysis.PackageFilter
+import io.github.jack4b.lekkos.core.model.PackageState
 import io.github.jack4b.lekkos.core.model.RomRegion
 import io.github.jack4b.lekkos.core.session.SessionRecord
 import java.time.Instant
@@ -80,7 +82,7 @@ class ReportRenderer(private val lang: Lang, private val zone: ZoneId = ZoneId.s
         add(
             Block.Table(
                 listOf(texts.t("Pomiar", "Measurement"), texts.t("Wartość", "Value")),
-                listOfNotNull(
+                if (!audit.rated) unratedRows(audit) else listOfNotNull(
                     listOf(texts.t("Kondycja systemu", "System health"), "${s.healthScore}/100"),
                     listOf(texts.t("Aktywne zbędne pakiety", "Active bloatware"), "${s.activeBloat}"),
                     listOf(texts.t("Zamrożone / odinstalowane", "Frozen / uninstalled"), "${s.frozen} / ${s.removed}"),
@@ -107,13 +109,28 @@ class ReportRenderer(private val lang: Lang, private val zone: ZoneId = ZoneId.s
             )
         }
 
+        if (!audit.rated) {
+            add(
+                Block.Text(
+                    texts.t(
+                        "LekkOS nie ma jeszcze bazy pakietów dla tego systemu, więc niczego nie ocenia.",
+                        "LekkOS has no package database for this system yet, so it does not rate anything.",
+                    ),
+                ),
+            )
+            val busiest = audit.packages.filter(PackageFilter.BACKGROUND::matches).sortedByDescending { it.impact }.take(TOP_UNRATED)
+            if (busiest.isNotEmpty()) {
+                add(Block.Heading(texts.t("Najbardziej aktywne w tle", "Most active in the background")))
+                add(packageTable(busiest))
+            }
+        }
         val active = audit.packages.filter { it.isActiveBloat }.sortedByDescending { it.impact }
         if (active.isNotEmpty()) {
             add(Block.Heading(texts.t("Aktywne zbędne pakiety", "Active bloatware")))
             add(packageTable(active))
         }
         val inactive = audit.packages
-            .filter { it.known && it.pkg.state != io.github.jack4b.lekkos.core.model.PackageState.ENABLED }
+            .filter { it.known && it.pkg.state != PackageState.ENABLED }
         if (inactive.isNotEmpty()) {
             add(Block.Heading(texts.t("Zamrożone i odinstalowane", "Frozen and uninstalled")))
             add(
@@ -124,6 +141,12 @@ class ReportRenderer(private val lang: Lang, private val zone: ZoneId = ZoneId.s
             )
         }
     }
+
+    private fun unratedRows(audit: AuditReport) = listOfNotNull(
+        listOf(texts.t("Włączone pakiety", "Enabled packages"), "${audit.packages.count { it.pkg.state == PackageState.ENABLED }}"),
+        listOf(texts.t("Aktywne w tle", "Active in the background"), "${audit.packages.count(PackageFilter.BACKGROUND::matches)}"),
+        audit.summary.freeRamKb?.let { listOf(texts.t("Wolny RAM", "Free RAM"), texts.megabytes(it)) },
+    )
 
     private fun MutableList<Block>.addComparison(comparison: AuditComparison) {
         add(Block.Heading(texts.t("Przed i po", "Before and after")))
@@ -199,5 +222,9 @@ class ReportRenderer(private val lang: Lang, private val zone: ZoneId = ZoneId.s
         RomRegion.GLOBAL -> "Global"
         RomRegion.CHINA -> texts.t("Chiny", "China")
         RomRegion.UNKNOWN -> texts.t("nieustalony", "unknown")
+    }
+
+    private companion object {
+        const val TOP_UNRATED = 20
     }
 }

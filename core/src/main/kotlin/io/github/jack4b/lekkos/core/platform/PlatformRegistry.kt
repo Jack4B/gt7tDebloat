@@ -4,7 +4,7 @@ import io.github.jack4b.lekkos.core.model.PackageName
 
 object PlatformRegistry {
     /** Kolejność = priorytet wykrywania. */
-    val all: List<OemPlatform> = listOf(OplusPlatform)
+    val all: List<OemPlatform> = listOf(OplusPlatform, HyperOsPlatform)
 
     fun detect(props: Map<String, String>): OemPlatform? = all.firstOrNull { it.matches(props) }
 

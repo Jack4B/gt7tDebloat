@@ -154,6 +154,57 @@ class FakePhone : ShellRunner {
     }
 }
 
+/**
+ * Klucze i format wartości jak w publicznych plikach `build.prop` kompilacji HyperOS 2 Global.
+ * Reszta telefonu jest zmyślona: próbki z prawdziwego urządzenia jeszcze nie ma.
+ */
+val hyperOsProps = mapOf(
+    "ro.product.brand" to "Redmi",
+    "ro.product.model" to "24000RN00G",
+    "ro.product.marketname" to "Redmi Test",
+    "ro.serialno" to "a1b2c3d4",
+    "ro.build.version.release" to "15",
+    "ro.build.version.sdk" to "35",
+    "ro.build.version.incremental" to "OS2.0.204.0.VGPMIXM",
+    "ro.build.display.id" to "AP3A.240905.015.A2",
+    "ro.mi.os.version.code" to "2",
+    "ro.mi.os.version.name" to "OS2.0",
+    "ro.mi.os.version.incremental" to "OS2.0.204.0.VGPMIXM",
+    "ro.miui.ui.version.name" to "V816",
+    "ro.miui.build.region" to "global",
+)
+
+fun hyperOsPhone() = FakePhone().apply {
+    props = hyperOsProps
+    app("com.miui.home", uid = 10_110, path = "/product/priv-app/MiuiHome/MiuiHome.apk")
+    app("com.miui.securitycenter", uid = 1000, path = "/product/priv-app/SecurityCenter/SecurityCenter.apk")
+    app("com.miui.analytics", uid = 10_111, path = "/product/app/AnalyticsCore/AnalyticsCore.apk")
+    app("com.miui.msa.global", uid = 10_112, path = "/product/app/MSA-Global/MSA-Global.apk")
+    app("com.example.chat", system = false, uid = 10_301, path = "/data/app/~~zZ==/com.example.chat-y==/base.apk")
+    app("com.shortname", system = false, uid = 10_302, path = "/data/app/~~zZ==/com.shortname-y==/base.apk")
+    alarmDump = """
+        Alarm Stats:
+          u0a111:com.miui.analytics +12s345ms running, 140 wakeups:
+          u0a301:com.example.chat +1s0ms running, 77 wakeups:
+          u0a302:com.shortname +1s0ms running, 5 wakeups:
+          u0a112:com.miui.msa.global +2s0ms running, 90 wakeups:
+    """.trimIndent()
+    dumps[ShellCommand.memInfo().display] = """
+        Total PSS by process:
+            412,000K: com.miui.home (pid 2101 / activities)
+             61,440K: com.miui.analytics (pid 3111)
+             90,000K: com.example.chat:push (pid 3222)
+             20,000K: org.hidden.process.name (pid 3223)
+        Total PSS by OOM adjustment:
+        Total RAM: 11,700,000K (status normal)
+         Free RAM: 5,000,000K (  100K cached pss)
+    """.trimIndent()
+    dumps["dumpsys jobscheduler"] = "  JOB #u0a111/7: 1a2b3c com.miui.analytics/.Upload\n    PERIODIC: interval=+1h0m0s0ms flex=+5m0s0ms"
+    dumps["dumpsys power"] = "Wake Locks: size=0"
+    dumps["dumpsys cpuinfo"] = "Load: 1.0 / 1.0 / 1.0"
+    dumps["dumpsys deviceidle"] = "  mState=ACTIVE"
+}
+
 class FakeStore : HistoryStore {
     val snapshots = LinkedHashMap<String, Snapshot>()
     val sessions = ArrayList<SessionRecord>()

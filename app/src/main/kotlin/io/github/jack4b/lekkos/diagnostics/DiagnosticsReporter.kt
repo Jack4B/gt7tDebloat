@@ -35,7 +35,7 @@ class DiagnosticsReporter(
         val raw = buildString {
             appendLine("LekkOS ${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE}, ${BuildConfig.BUILD_TYPE})")
             appendLine("${Build.MANUFACTURER} ${Build.MODEL}, Android ${Build.VERSION.RELEASE} (SDK ${Build.VERSION.SDK_INT})")
-            audit?.device?.let { appendLine("${it.romName} ${it.romVersion}, ${it.region}, ${it.buildId}") }
+            audit?.device?.let { appendLine("${it.romName}, ${it.region}, ${it.buildId}") }
             audit?.missingSources?.takeIf { it.isNotEmpty() }?.let { appendLine("Brak danych: ${it.joinToString()}") }
             appendLine("\n--- Awaria ---")
             appendLine(CrashHandler.lastCrash(crashDirectory) ?: "brak")

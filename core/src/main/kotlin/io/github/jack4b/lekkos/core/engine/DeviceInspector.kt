@@ -28,6 +28,7 @@ import io.github.jack4b.lekkos.core.parse.UsageParser
 import io.github.jack4b.lekkos.core.parse.PowerParser
 import io.github.jack4b.lekkos.core.parse.ProcessAttribution
 import io.github.jack4b.lekkos.core.platform.PlatformRegistry
+import io.github.jack4b.lekkos.core.platform.canModify
 import io.github.jack4b.lekkos.core.model.RomRegion
 import io.github.jack4b.lekkos.core.safety.BootloopGuard
 import io.github.jack4b.lekkos.core.safety.GuardContext
@@ -62,7 +63,7 @@ class DeviceInspector(
             ),
             androidRelease = prop("ro.build.version.release"),
             sdk = prop("ro.build.version.sdk").toIntOrNull() ?: 0,
-            buildId = prop("ro.build.display.id"),
+            buildId = rom?.buildId ?: prop("ro.build.display.id"),
             platformId = platform?.id,
             romName = rom?.name ?: "Android",
             romVersion = rom?.version.orEmpty(),
@@ -102,7 +103,7 @@ class DeviceInspector(
         PmParser.parseDetails(shell.run(ShellCommand.dumpPackage(pkg)).stdout)
 
     suspend fun guardContext(platformId: String?) = GuardContext(
-        platformSupported = PlatformRegistry.byId(platformId) != null,
+        platformSupported = PlatformRegistry.byId(platformId).canModify,
         selfPackages = host.selfPackages,
         activeRoles = host.activeRoles(),
         userProtected = host.userProtected(),

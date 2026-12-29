@@ -42,6 +42,8 @@
     <string name="setup_step_permission_denied">Permission was permanently denied. Open Shizuku › Authorized apps and turn on LekkOS.</string>
     <string name="setup_step_monitoring">Turn off permission monitoring</string>
     <string name="setup_step_monitoring_body">ColorOS, realme UI and OxygenOS block shell changes by default. In Developer options turn on “Disable permission monitoring”.</string>
+    <string name="setup_step_writes">Shell changes allowed</string>
+    <string name="setup_step_writes_body">This system rejects shell changes. You don’t need them for scanning or making backups.</string>
     <string name="setup_open_shizuku">Open Shizuku</string>
     <string name="setup_open_developer">Open Developer options</string>
     <string name="setup_request">Ask for permission</string>
@@ -51,8 +53,14 @@
     <string name="setup_all_done_body">LekkOS can read the phone’s state and make changes.</string>
     <string name="blocked_title">The phone blocks changes</string>
     <string name="blocked_body">Scanning works, but the system rejects freezing. In Developer options turn on “Disable permission monitoring”, then come back here.</string>
+    <string name="blocked_body_generic">Scanning works, but the system rejects changes, so restoring won’t work yet either.</string>
     <string name="unsupported_title">This system isn’t supported yet</string>
-    <string name="unsupported_body">LekkOS knows ColorOS, realme UI and OxygenOS so far. Without a list of critical packages it won’t let you disable anything. Scanning, backups and restoring work.</string>
+    <string name="unsupported_body">LekkOS cleans ColorOS, realme UI and OxygenOS so far, and only reads HyperOS and MIUI. Without a list of critical packages it won’t let you disable anything. Scanning, backups and restoring work.</string>
+    <string name="read_only_title">%1$s: read-only for now</string>
+    <string name="read_only_body">LekkOS recognises this system but has no list of critical packages yet, so it won’t disable anything. Scanning, backups and restoring work. A data sample from this phone helps add the rest.</string>
+    <string name="sample_title">Data sample</string>
+    <string name="sample_body">System version, the list of system packages and excerpts of the statistics the scan uses. Without your apps, accounts or serial numbers. Nothing leaves the phone until you share the file.</string>
+    <string name="sample_action">Collect a sample</string>
 
     <!-- Audyt -->
     <string name="audit_title">System audit</string>
@@ -62,6 +70,11 @@
     <string name="audit_rescan">Scan again</string>
     <string name="audit_scanning">Scanning…</string>
     <string name="audit_empty_title">See what runs in the background</string>
+    <string name="audit_unrated_title">Scan done, not rated</string>
+    <string name="audit_top_unrated">Most active in the background</string>
+    <string name="audit_stat_enabled">enabled packages</string>
+    <string name="audit_stat_background">active in background</string>
+    <string name="audit_stat_free_ram">free RAM</string>
     <string name="audit_empty_body">A scan only reads data and usually takes under a minute. It changes nothing.</string>
     <string name="audit_verdict_clean">Hardly any bloatware is running</string>
     <string name="audit_verdict_ok">A few things could be put to sleep</string>
@@ -136,6 +149,7 @@
     <string name="details_restricted">Background restricted</string>
     <string name="details_doze">On the Doze whitelist: may run with the screen off</string>
     <string name="details_command">Command</string>
+    <string name="details_unknown_read_only">This package isn’t in the database yet, and LekkOS is read-only on this system for now.</string>
     <string name="details_unknown">This package isn’t in the database yet. You can freeze it as a trial and unfreeze it, but not uninstall it.</string>
     <string name="details_unknown_user">An app you installed. Uninstall it the usual way; LekkOS can freeze it or limit it in the background.</string>
     <string name="details_protect">Protect</string>

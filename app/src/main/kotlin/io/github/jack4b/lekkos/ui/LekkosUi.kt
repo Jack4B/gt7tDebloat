@@ -67,6 +67,7 @@ import io.github.jack4b.lekkos.core.session.SessionRecord
 import io.github.jack4b.lekkos.data.SnapshotHeader
 import io.github.jack4b.lekkos.data.ThemeMode
 import io.github.jack4b.lekkos.ui.audit.AuditScreen
+import io.github.jack4b.lekkos.ui.audit.failureText
 import io.github.jack4b.lekkos.ui.audit.profileName
 import io.github.jack4b.lekkos.ui.debloat.DebloatScreen
 import io.github.jack4b.lekkos.ui.debloat.DebloatViewModel
@@ -81,8 +82,9 @@ import io.github.jack4b.lekkos.ui.plan.canRunDirectly
 import io.github.jack4b.lekkos.ui.reports.ReportsScreen
 import io.github.jack4b.lekkos.ui.reports.ReportsViewModel
 import io.github.jack4b.lekkos.ui.reports.SessionScreen
-import io.github.jack4b.lekkos.ui.safety.BugReportScreen
 import io.github.jack4b.lekkos.ui.safety.BugReportViewModel
+import io.github.jack4b.lekkos.ui.safety.SampleViewModel
+import io.github.jack4b.lekkos.ui.safety.TextReportScreen
 import io.github.jack4b.lekkos.ui.safety.SafetyActions
 import io.github.jack4b.lekkos.ui.safety.SafetyScreen
 import io.github.jack4b.lekkos.ui.safety.SafetyViewModel
@@ -108,6 +110,9 @@ data object SetupKey : NavKey
 
 @Serializable
 data object BugReportKey : NavKey
+
+@Serializable
+data object SampleKey : NavKey
 
 @Serializable
 data class SessionKey(val id: String) : NavKey
@@ -165,6 +170,7 @@ fun LekkosUi(graph: AppGraph, model: AppViewModel, state: AppState) {
                         padding = padding,
                         onScan = model::scan,
                         onSetup = { stack.open(SetupKey) },
+                        onSample = { stack.open(SampleKey) },
                         onBackups = { stack.openTab(Tab.SAFETY) },
                         onProfile = { profile, items -> plan.previewProfile(items, resources.getString(profileName(profile))) },
                         onPackage = { opened = it.name.value },
@@ -179,6 +185,7 @@ fun LekkosUi(graph: AppGraph, model: AppViewModel, state: AppState) {
                     val list by debloat.state.collectAsStateWithLifecycle()
                     DebloatScreen(
                         state = list,
+                        canChange = state.canModify,
                         scanning = state.scan is ScanState.Running,
                         padding = padding,
                         onSearch = debloat::search,
@@ -229,7 +236,6 @@ fun LekkosUi(graph: AppGraph, model: AppViewModel, state: AppState) {
                     val reports: ReportsViewModel = viewModel { ReportsViewModel(graph.audits, graph.history) }
                     val shown by reports.state.collectAsStateWithLifecycle()
                     val undoText = stringResource(R.string.undo)
-    val restrictText = stringResource(R.string.plan_restrict_blocked)
                     SessionScreen(
                         session = shown.sessions.firstOrNull { it.id == key.id },
                         onBack = stack::back,
@@ -240,7 +246,25 @@ fun LekkosUi(graph: AppGraph, model: AppViewModel, state: AppState) {
                 entry<BugReportKey> {
                     val bug: BugReportViewModel = viewModel { BugReportViewModel(graph.diagnostics) }
                     val text by bug.text.collectAsStateWithLifecycle()
-                    BugReportScreen(text, onBack = stack::back, onExport = { export.open(ExportRequest.Bug(it)) })
+                    TextReportScreen(
+                        title = stringResource(R.string.bug_title),
+                        body = stringResource(R.string.bug_body),
+                        text = text,
+                        onBack = stack::back,
+                        onExport = { export.open(ExportRequest.Bug(it)) },
+                    )
+                }
+                entry<SampleKey> {
+                    val sample: SampleViewModel = viewModel { SampleViewModel(graph.samples) }
+                    val shown by sample.state.collectAsStateWithLifecycle()
+                    TextReportScreen(
+                        title = stringResource(R.string.sample_title),
+                        body = stringResource(R.string.sample_body),
+                        text = shown.text,
+                        onBack = stack::back,
+                        onExport = { export.open(ExportRequest.Sample(it)) },
+                        failure = shown.failure?.let { stringResource(failureText(it)) },
+                    )
                 }
             },
         )
@@ -250,7 +274,7 @@ fun LekkosUi(graph: AppGraph, model: AppViewModel, state: AppState) {
         PackageSheet(
             item = item,
             entry = state.catalog?.get(item.name),
-            canChange = state.platform != null,
+            canChange = state.canModify,
             loadDetails = model::details,
             onAction = { action ->
                 opened = null
