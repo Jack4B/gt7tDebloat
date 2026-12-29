@@ -10,7 +10,7 @@ enum class OutcomeStatus {
     /** Stan docelowy był już osiągnięty. */
     ALREADY,
 
-    /** Komenda przeszła, ale ColorOS zostawił pakiet bez zmian (np. `new state: default`). */
+    /** System odmówił tej zmiany albo ją zignorował (np. `new state: default` na ColorOS). */
     BLOCKED_BY_FIRMWARE,
 
     /** Powłoka nie ma uprawnień — typowo włączone „monitorowanie uprawnień”. */
@@ -36,6 +36,9 @@ object OutcomeInterpreter {
         "Cannot disable a protected package",
         "Shell cannot change component state",
         "Cannot disable miui",
+        // Android 17 i HyperOS 4 odmawiają tego powłoce niezależnie od ustawień programisty.
+        "Cannot disable system packages",
+        "only root can delete system app",
         "DELETE_FAILED_DEVICE_POLICY_MANAGER",
         "DELETE_FAILED_OWNER_BLOCKED",
         "DELETE_FAILED_INTERNAL_ERROR",

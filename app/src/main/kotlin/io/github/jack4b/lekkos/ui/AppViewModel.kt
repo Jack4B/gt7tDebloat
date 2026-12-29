@@ -14,7 +14,7 @@ import io.github.jack4b.lekkos.core.model.PackageName
 import io.github.jack4b.lekkos.core.parse.PackageDetails
 import io.github.jack4b.lekkos.core.platform.OemPlatform
 import io.github.jack4b.lekkos.core.platform.PlatformRegistry
-import io.github.jack4b.lekkos.core.platform.canModify
+import io.github.jack4b.lekkos.core.platform.supportLevel
 import io.github.jack4b.lekkos.core.shell.ShellUnavailableException
 import io.github.jack4b.lekkos.core.snapshot.SnapshotKind
 import io.github.jack4b.lekkos.data.Settings
@@ -41,7 +41,8 @@ data class AppState(
 ) {
     val ready: Boolean get() = shizuku is ShizukuState.Ready
     val platform: OemPlatform? get() = PlatformRegistry.byId(report?.device?.platformId)
-    val canModify: Boolean get() = platform.canModify
+    val canModify: Boolean get() = platform.supportLevel.canModify
+    val canUninstall: Boolean get() = platform.supportLevel.canUninstall
     val baseline: SnapshotHeader? get() = snapshots.firstOrNull { it.kind == SnapshotKind.BASELINE.name }
 
     /** Ile pakietów naprawdę ruszyłby profil: tylko aktywne i niechronione. */

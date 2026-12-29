@@ -6,6 +6,7 @@ import io.github.jack4b.lekkos.core.engine.DeviceInspector
 import io.github.jack4b.lekkos.core.engine.SampleCollector
 import io.github.jack4b.lekkos.core.engine.SessionEngine
 import io.github.jack4b.lekkos.core.model.PackageState
+import io.github.jack4b.lekkos.core.model.Risk
 import io.github.jack4b.lekkos.core.model.RomRegion
 import io.github.jack4b.lekkos.core.report.Lang
 import io.github.jack4b.lekkos.core.report.ReportBundle
@@ -23,7 +24,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** System rozpoznany, ale bez czerwonych linii: wolno czytać i cofać, nie wolno wyłączać. */
+/** System rozpoznany i opisany, ale niesprawdzony na telefonie: wolno czytać i cofać, nie wolno wyłączać. */
 class ReadOnlyPlatformTest {
     private val phone = hyperOsPhone()
     private val host = FakeHost()
@@ -33,7 +34,7 @@ class ReadOnlyPlatformTest {
     private val engine = SessionEngine(phone, inspector, store, fakeCatalogs, host) { "id-${ids++}" }
 
     @Test
-    fun `skan rozpoznaje system i niczego nie ocenia`() = runTest {
+    fun `skan rozpoznaje system i ocenia go wedlug wlasnej bazy`() = runTest {
         val report = inspector.audit("a")
         assertEquals("hyperos", report.device.platformId)
         assertEquals("HyperOS", report.device.romName)
@@ -41,14 +42,29 @@ class ReadOnlyPlatformTest {
         assertEquals(RomRegion.GLOBAL, report.device.region)
         assertEquals("OS2.0.204.0.VGPMIXM", report.device.buildId)
 
-        assertFalse(report.rated)
-        assertNull("100/100 byłoby kłamstwem", report.summary.healthScore)
-        assertNull(AuditComparator.compare(report, report.copy(id = "b")))
+        assertTrue(report.rated)
+        assertEquals("Analytics i MSA", 2, report.summary.activeBloat)
+        assertEquals(ProtectionReason.CRITICAL, report.packages.single { it.name == pkg("com.miui.home") }.protection)
         val analytics = report.packages.single { it.name == pkg("com.miui.analytics") }
         assertEquals(140, analytics.metrics.wakeups)
         assertEquals(1, analytics.metrics.jobs)
-        assertTrue(PackageFilter.BACKGROUND.matches(analytics))
+        assertEquals(Risk.SAFE, analytics.risk)
+    }
+
+    @Test
+    fun `nierozpoznany system nie dostaje oceny`() = runTest {
+        phone.props = hyperOsProps.filterKeys { "mi.os" !in it && "miui" !in it }
+        val report = inspector.audit("a")
+        assertNull(report.device.platformId)
+        assertFalse(report.rated)
+        assertNull("100/100 byłoby kłamstwem", report.summary.healthScore)
+        assertNull(AuditComparator.compare(report, report.copy(id = "b")))
+        assertTrue(PackageFilter.BACKGROUND.matches(report.packages.single { it.name == pkg("com.miui.analytics") }))
         assertFalse(PackageFilter.RECOMMENDED in PackageFilter.available(rated = false))
+        val text = ReportRenderer(Lang.PL).render(ReportBundle(generatedAt = 0, audit = report), ReportFormat.MARKDOWN)
+        assertTrue("Najbardziej aktywne w tle" in text)
+        assertFalse("Kondycja" in text)
+        assertFalse("null" in text)
     }
 
     @Test
@@ -72,12 +88,12 @@ class ReadOnlyPlatformTest {
     }
 
     @Test
-    fun `raport nie udaje oceny`() = runTest {
+    fun `raport zna wersje i opisy hyperos`() = runTest {
         val text = ReportRenderer(Lang.PL).render(ReportBundle(generatedAt = 0, audit = inspector.audit("a")), ReportFormat.MARKDOWN)
         assertTrue(text, "HyperOS 2.0.204.0" in text)
-        assertTrue("Najbardziej aktywne w tle" in text)
         assertTrue("com.miui.analytics" in text)
-        assertFalse("Kondycja" in text)
+        assertTrue("Kondycja" in text)
+        assertFalse("bez rady, której aplikacja nie wykona", "zamrozić" in text)
         assertFalse("null" in text)
     }
 

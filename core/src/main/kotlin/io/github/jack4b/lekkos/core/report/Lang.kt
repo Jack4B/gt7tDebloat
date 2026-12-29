@@ -111,6 +111,7 @@ class Texts(val lang: Lang) {
         ProtectionReason.IRREVERSIBLE -> t("Nie ma kopii w systemie, więc odinstalowania nie dałoby się cofnąć", "No system copy exists, so an uninstall could not be undone")
         ProtectionReason.UNKNOWN_FREEZE_ONLY -> t("Nieznany pakiet systemowy: można go tylko zamrozić", "Unknown system package: it can only be frozen")
         ProtectionReason.UNSUPPORTED_PLATFORM -> t("Ten system nie jest jeszcze obsługiwany, dostępny jest tylko odczyt", "This system is not supported yet, read-only mode")
+        ProtectionReason.TRIAL_PLATFORM -> t("Na tym systemie LekkOS zamraża na razie tylko pozycje bezpieczne", "On this system LekkOS only freezes safe items for now")
         ProtectionReason.FIRMWARE_LOCKED -> t("Producent nie pozwala tego zamrozić. Możesz ograniczyć pracę w tle", "The manufacturer blocks freezing this. You can limit its background work")
         ProtectionReason.NOT_FOUND -> t("Nie ma takiego pakietu", "Package not found")
     }

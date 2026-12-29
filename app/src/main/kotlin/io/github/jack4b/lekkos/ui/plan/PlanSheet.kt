@@ -69,6 +69,7 @@ import io.github.jack4b.lekkos.ui.theme.LekkosTheme
 fun PlanSheet(
     state: PlanState,
     unlock: UnlockTexts,
+    canUninstall: Boolean,
     describe: (PackageName) -> String?,
     onSwitch: (ActionType) -> Unit,
     onToggle: (PackageName) -> Unit,
@@ -80,7 +81,7 @@ fun PlanSheet(
 ) {
     if (state == PlanState.Hidden) return
     AppSheet(onDismiss) {
-        PlanContent(state, unlock, describe, onSwitch, onToggle, onConfirm, onUndo, onRestrictBlocked, onSetup, onDismiss)
+        PlanContent(state, unlock, canUninstall, describe, onSwitch, onToggle, onConfirm, onUndo, onRestrictBlocked, onSetup, onDismiss)
     }
 }
 
@@ -88,6 +89,7 @@ fun PlanSheet(
 fun PlanContent(
     state: PlanState,
     unlock: UnlockTexts,
+    canUninstall: Boolean,
     describe: (PackageName) -> String?,
     onSwitch: (ActionType) -> Unit,
     onToggle: (PackageName) -> Unit,
@@ -106,7 +108,7 @@ fun PlanContent(
                     Text(stringResource(R.string.plan_building), style = MaterialTheme.typography.bodyMedium)
                     ShimmerList(rows = 3)
                 }
-                is PlanState.Preview -> Preview(shown, describe, onSwitch, onToggle, onConfirm)
+                is PlanState.Preview -> Preview(shown, canUninstall, describe, onSwitch, onToggle, onConfirm)
                 is PlanState.Running -> Running(shown.progress)
                 is PlanState.Result -> Result(shown.record, unlock, onUndo, onRestrictBlocked, onSetup, onDismiss)
                 is PlanState.Failed -> {
@@ -127,6 +129,7 @@ private fun Title(text: String) {
 @Composable
 private fun ColumnScope.Preview(
     state: PlanState.Preview,
+    canUninstall: Boolean,
     describe: (PackageName) -> String?,
     onSwitch: (ActionType) -> Unit,
     onToggle: (PackageName) -> Unit,
@@ -156,7 +159,8 @@ private fun ColumnScope.Preview(
         style = MaterialTheme.typography.bodyMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
-    state.action?.takeIf { it in choices }?.let { ActionChoice(it, onSwitch) }
+    val choices = if (canUninstall) allChoices else allChoices - ActionType.UNINSTALL
+    state.action?.takeIf { it in choices }?.let { ActionChoice(choices, it, onSwitch) }
 
     LazyColumn(
         verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -219,7 +223,7 @@ private fun ColumnScope.Preview(
     )
 }
 
-private val choices = listOf(ActionType.FREEZE, ActionType.RESTRICT_BACKGROUND, ActionType.UNINSTALL)
+private val allChoices = listOf(ActionType.FREEZE, ActionType.RESTRICT_BACKGROUND, ActionType.UNINSTALL)
 
 @PluralsRes
 private fun runLabel(state: PlanState.Preview): Int = when {
@@ -246,7 +250,7 @@ private fun choiceHint(action: ActionType): Int = when (action) {
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun ActionChoice(selected: ActionType, onSwitch: (ActionType) -> Unit) {
+private fun ActionChoice(choices: List<ActionType>, selected: ActionType, onSwitch: (ActionType) -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
             choices.forEachIndexed { index, action ->
@@ -367,8 +371,14 @@ private fun ColumnScope.Result(
         record.kind == SessionKind.UNDO && record.failed > 0 ->
             Text(stringResource(R.string.plan_result_undo_failed), style = MaterialTheme.typography.bodyMedium)
         OutcomeStatus.BLOCKED_BY_FIRMWARE in statuses -> {
-            Text(stringResource(R.string.plan_result_firmware), style = MaterialTheme.typography.bodyMedium)
             val blocked = record.freezeBlocked().size
+            val uninstall = blocked == 0 && record.results.any {
+                it.status == OutcomeStatus.BLOCKED_BY_FIRMWARE && it.action == ActionType.UNINSTALL
+            }
+            Text(
+                stringResource(if (uninstall) R.string.plan_result_uninstall_blocked else R.string.plan_result_firmware),
+                style = MaterialTheme.typography.bodyMedium,
+            )
             if (blocked > 0) {
                 FilledTonalButton(onClick = { onRestrictBlocked(record) }) {
                     Text(pluralStringResource(R.plurals.plan_run_restrict, blocked, blocked))

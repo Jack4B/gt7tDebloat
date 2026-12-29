@@ -34,6 +34,7 @@ import io.github.jack4b.lekkos.ui.theme.LekkosTheme
 @Composable
 fun PackageCard(
     item: PackageAudit,
+    canChange: Boolean,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     selected: Boolean? = null,
@@ -70,7 +71,7 @@ fun PackageCard(
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text(item.label, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Text(
-                    LekkosTheme.explainer.explain(item),
+                    LekkosTheme.explainer.explain(item, canChange),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 3,

@@ -90,6 +90,11 @@ class ShellValidationAndParserTest {
             OutcomeStatus.BLOCKED_BY_FIRMWARE,
             OutcomeInterpreter.interpret(listOf(ShellResult(255, "", "java.lang.SecurityException: Cannot disable a protected package: x")), false),
         )
+        // Android 17 i HyperOS 4: żaden przełącznik tego nie odblokuje, więc nie wolno odsyłać do ustawień.
+        listOf(
+            ShellResult(255, "", "java.lang.SecurityException: Cannot disable system packages."),
+            ShellResult(1, "Failure [only root can delete system app for a particular user]", ""),
+        ).forEach { assertEquals(OutcomeStatus.BLOCKED_BY_FIRMWARE, OutcomeInterpreter.interpret(listOf(it), false)) }
         assertEquals(OutcomeStatus.FAILED, OutcomeInterpreter.interpret(listOf(ShellResult(1, "", "boom")), false))
     }
 

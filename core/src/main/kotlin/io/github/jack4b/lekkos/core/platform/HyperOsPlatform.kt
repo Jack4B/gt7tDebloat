@@ -4,17 +4,79 @@ import io.github.jack4b.lekkos.core.model.PackageName
 import io.github.jack4b.lekkos.core.model.RomRegion
 
 /**
- * HyperOS i MIUI na telefonach Xiaomi, Redmi i POCO. Etap 1: samo rozpoznanie i odczyt.
- * Zamrażanie odblokuje dopiero lista czerwonych linii i baza pakietów (`docs/PLATFORMY.md`).
+ * HyperOS i MIUI na telefonach Xiaomi, Redmi i POCO. Czerwone linie i baza są gotowe, ale nikt nie
+ * sprawdził ich na telefonie, więc zostaje sam odczyt. Kolejny krok to [SupportLevel.TRIAL] po teście
+ * z `docs/PLATFORMY.md`.
  */
 object HyperOsPlatform : OemPlatform {
     override val id = "hyperos"
     override val displayName = "HyperOS / MIUI"
     override val support = SupportLevel.READ_ONLY
-    override val catalogAsset: String? = null
-    override val unlockHint: ShellUnlockHint? = null
-    override val criticalRules = PackageRules()
-    override val artPackages = emptyList<PackageName>()
+    override val manufacturers = setOf("xiaomi")
+    override val catalogAsset = "hyperos_packages.json"
+    override val unlockHint = ShellUnlockHint.XIAOMI_SECURITY_SETTINGS
+
+    /** Nakładek `*.overlay.miui` i zasobów Wi-Fi pilnują reguły wspólne z [AndroidCore]. */
+    override val criticalRules = PackageRules(
+        exact = setOf(
+            // Rdzeń
+            "miui",
+            "com.miui.system",
+            "com.miui.rom",
+            "com.miui.core",
+            "com.android.provision",
+            // Zgłaszane pętle restartów po usunięciu albo zamrożeniu
+            "com.miui.securitycenter",
+            "com.miui.securitycore",
+            "com.miui.securityadd",
+            "com.miui.powerkeeper",
+            "com.miui.packageinstaller",
+            "com.miui.global.packageinstaller",
+            "com.android.updater",
+            "com.android.htmlviewer",
+            "com.google.android.ext.shared",
+            // Uprawnienia i ochrona, z których korzysta Bezpieczeństwo
+            "com.lbe.security.miui",
+            "com.miui.guardprovider",
+            "com.xiaomi.powerchecker",
+            // Konto, blokada aktywacji, chmura i push
+            "com.xiaomi.account",
+            "com.xiaomi.finddevice",
+            "com.xiaomi.micloud.sdk",
+            "com.xiaomi.xmsf",
+            // Pulpit z gestami, centrum sterowania, tapeta, ekran blokady
+            "com.miui.home",
+            "com.mi.android.globallauncher",
+            "miui.systemui.plugin",
+            "com.miui.notification",
+            "com.xiaomi.misettings",
+            "com.miui.miwallpaper",
+            "com.miui.face",
+            // Telefonia, Bluetooth, GPS i bezpieczny obszar procesora
+            "com.xiaomi.phone",
+            "com.xiaomi.bluetooth",
+            "com.xiaomi.mbnloader",
+            "com.miui.euicc",
+            "com.xiaomi.bsp.gps.nps",
+        ),
+        prefixes = setOf(
+            "com.miui.systemui.",
+            "com.miui.core.internal.services",
+            "com.miui.core.internal.editor.",
+            "com.trustonic.",
+        ),
+    )
+
+    override val artPackages = listOf(
+        "com.android.systemui",
+        "com.miui.home",
+        "com.mi.android.globallauncher",
+        "com.android.settings",
+        "com.miui.securitycenter",
+        "com.android.camera",
+        "com.miui.gallery",
+        "com.google.android.inputmethod.latin",
+    ).map(::PackageName)
 
     private const val HYPER_NAME = "ro.mi.os.version.name"
     private const val HYPER_BUILD = "ro.mi.os.version.incremental"

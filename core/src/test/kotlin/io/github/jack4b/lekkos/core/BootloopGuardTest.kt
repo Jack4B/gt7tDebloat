@@ -4,6 +4,7 @@ import io.github.jack4b.lekkos.core.model.InstalledPackage
 import io.github.jack4b.lekkos.core.model.PackageState
 import io.github.jack4b.lekkos.core.model.Risk
 import io.github.jack4b.lekkos.core.platform.PlatformRegistry
+import io.github.jack4b.lekkos.core.platform.SupportLevel
 import io.github.jack4b.lekkos.core.safety.BootloopGuard
 import io.github.jack4b.lekkos.core.safety.GuardContext
 import io.github.jack4b.lekkos.core.safety.GuardDecision
@@ -17,7 +18,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class BootloopGuardTest {
-    private val context = GuardContext(true, setOf(pkg("io.github.jack4b.lekkos")), emptySet(), emptySet())
+    private val context = GuardContext(SupportLevel.FULL, setOf(pkg("io.github.jack4b.lekkos")), emptySet(), emptySet())
 
     private fun installed(name: String, system: Boolean = true, uid: Int = 10_100, path: String = "/system/app/x.apk") =
         InstalledPackage(pkg(name), PackageState.ENABLED, system, uid, path)
@@ -64,7 +65,7 @@ class BootloopGuardTest {
 
     @Test
     fun `zaden pakiet do ruszenia z bazy nie jest krytyczny`() {
-        oplusCatalog.packages.forEach {
+        (oplusCatalog.packages + hyperOsCatalog.packages).forEach {
             assertEquals(it.id.value, it.risk == Risk.PROTECTED, PlatformRegistry.isCriticalAnywhere(it.id))
         }
     }
@@ -109,10 +110,27 @@ class BootloopGuardTest {
 
     @Test
     fun `na nieznanym systemie dziala tylko przywracanie`() {
-        val other = context.copy(platformSupported = false)
+        val other = context.copy(support = SupportLevel.READ_ONLY)
         val ads = installed("com.opos.ads")
         assertEquals(GuardDecision.Denied(ProtectionReason.UNSUPPORTED_PLATFORM), decide(ActionType.FREEZE, ads, other))
         assertEquals(GuardDecision.Allowed, decide(ActionType.UNFREEZE, ads, other))
+    }
+
+    @Test
+    fun `swiezo dodany system rusza tylko pozycje bezpieczne i niczego nie odinstalowuje`() {
+        val trial = context.copy(support = SupportLevel.TRIAL)
+        val denied = GuardDecision.Denied(ProtectionReason.TRIAL_PLATFORM)
+        val safe = installed("com.miui.msa.global")
+        fun decide(action: ActionType, item: InstalledPackage) =
+            BootloopGuard.evaluate(action, item, hyperOsCatalog[item.name], trial)
+
+        assertEquals(GuardDecision.Allowed, decide(ActionType.FREEZE, safe))
+        assertEquals(GuardDecision.Allowed, decide(ActionType.RESTRICT_BACKGROUND, safe))
+        assertEquals(denied, decide(ActionType.UNINSTALL, safe))
+        assertEquals("poziom Zalecane", denied, decide(ActionType.FREEZE, installed("com.miui.daemon")))
+        assertEquals("spoza bazy", denied, decide(ActionType.FREEZE, installed("com.miui.nieznany")))
+        assertEquals(GuardDecision.Denied(ProtectionReason.CRITICAL), decide(ActionType.FREEZE, installed("com.miui.home")))
+        assertEquals(GuardDecision.Allowed, decide(ActionType.UNFREEZE, installed("com.miui.daemon")))
     }
 
     @Test

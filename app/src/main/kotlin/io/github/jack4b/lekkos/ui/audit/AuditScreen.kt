@@ -119,7 +119,7 @@ fun AuditScreen(
             item { Text(stringResource(R.string.audit_top_empty), color = MaterialTheme.colorScheme.onSurfaceVariant) }
         } else {
             items(top, key = { it.name.value }) { item ->
-                PackageCard(item, onClick = { onPackage(item) }, modifier = Modifier.animateItem())
+                PackageCard(item, state.canModify, onClick = { onPackage(item) }, modifier = Modifier.animateItem())
             }
             item {
                 IconTextButton(stringResource(R.string.audit_show_all), R.drawable.ic_arrow_forward, onShowAll)

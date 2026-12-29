@@ -28,7 +28,7 @@ import io.github.jack4b.lekkos.core.parse.UsageParser
 import io.github.jack4b.lekkos.core.parse.PowerParser
 import io.github.jack4b.lekkos.core.parse.ProcessAttribution
 import io.github.jack4b.lekkos.core.platform.PlatformRegistry
-import io.github.jack4b.lekkos.core.platform.canModify
+import io.github.jack4b.lekkos.core.platform.supportLevel
 import io.github.jack4b.lekkos.core.model.RomRegion
 import io.github.jack4b.lekkos.core.safety.BootloopGuard
 import io.github.jack4b.lekkos.core.safety.GuardContext
@@ -103,7 +103,7 @@ class DeviceInspector(
         PmParser.parseDetails(shell.run(ShellCommand.dumpPackage(pkg)).stdout)
 
     suspend fun guardContext(platformId: String?) = GuardContext(
-        platformSupported = PlatformRegistry.byId(platformId).canModify,
+        support = PlatformRegistry.byId(platformId).supportLevel,
         selfPackages = host.selfPackages,
         activeRoles = host.activeRoles(),
         userProtected = host.userProtected(),

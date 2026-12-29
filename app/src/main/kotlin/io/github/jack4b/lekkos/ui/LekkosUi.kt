@@ -275,6 +275,7 @@ fun LekkosUi(graph: AppGraph, model: AppViewModel, state: AppState) {
             item = item,
             entry = state.catalog?.get(item.name),
             canChange = state.canModify,
+            canUninstall = state.canUninstall,
             loadDetails = model::details,
             onAction = { action ->
                 opened = null
@@ -291,6 +292,7 @@ fun LekkosUi(graph: AppGraph, model: AppViewModel, state: AppState) {
     PlanSheet(
         state = planState,
         unlock = unlockTexts(state.platform),
+        canUninstall = state.canUninstall,
         describe = { pkg -> state.catalog?.get(pkg)?.let { if (lang == Lang.PL) it.descriptionPl else it.descriptionEn } },
         onSwitch = plan::switchAction,
         onToggle = plan::toggle,

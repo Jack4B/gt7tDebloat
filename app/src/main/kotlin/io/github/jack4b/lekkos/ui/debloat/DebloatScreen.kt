@@ -109,6 +109,7 @@ fun DebloatScreen(
         items(state.items, key = { it.name.value }) { item ->
             PackageCard(
                 item = item,
+                canChange = canChange,
                 onClick = { if (state.selecting && item.protection == null) onToggle(item.name) else onPackage(item) },
                 selected = (item.name in state.selected).takeIf { selectable },
                 onToggle = { onToggle(item.name) },

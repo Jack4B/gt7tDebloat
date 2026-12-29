@@ -1,18 +1,26 @@
 package io.github.jack4b.lekkos.core.platform
 
 import io.github.jack4b.lekkos.core.model.PackageName
+import io.github.jack4b.lekkos.core.model.Risk
 import io.github.jack4b.lekkos.core.model.RomRegion
 
 /** Wskazówka pokazywana, gdy producent blokuje powłoce zapis. Tekst żyje w zasobach aplikacji. */
-enum class ShellUnlockHint { OPLUS_PERMISSION_MONITORING }
+enum class ShellUnlockHint { OPLUS_PERMISSION_MONITORING, XIAOMI_SECURITY_SETTINGS }
 
 /** Ile wolno na danym systemie. */
 enum class SupportLevel {
-    /** Rozpoznany, ale bez sprawdzonych czerwonych linii: skan, kopie i przywracanie, żadnego zamrażania. */
+    /** Rozpoznany, ale niesprawdzony na telefonie: skan, kopie i przywracanie, żadnego zamrażania. */
     READ_ONLY,
+
+    /** Pierwsze wydanie po teście: zamrażanie i ograniczanie tylko pozycji [Risk.SAFE], bez odinstalowywania. */
+    TRIAL,
 
     /** Ma czerwone linie i bazę pakietów, więc wolno sprzątać. */
     FULL,
+    ;
+
+    val canModify: Boolean get() = this != READ_ONLY
+    val canUninstall: Boolean get() = this == FULL
 }
 
 data class RomInfo(
@@ -38,10 +46,13 @@ interface OemPlatform {
 
     val support: SupportLevel
 
-    /** Plik z bazą pakietów w `assets/`; wymagany przy [SupportLevel.FULL]. */
+    /** `Build.MANUFACTURER` małymi literami. Służy tylko do doboru instrukcji, zanim skan rozpozna system. */
+    val manufacturers: Set<String>
+
+    /** Plik z bazą pakietów w `assets/`; wymagany, zanim cokolwiek wolno wyłączyć. */
     val catalogAsset: String?
 
-    /** `null`, dopóki nie sprawdzimy na telefonie, co na tym systemie blokuje powłokę. */
+    /** `null`, dopóki nie wiadomo, co na tym systemie blokuje powłokę. */
     val unlockHint: ShellUnlockHint?
 
     /** Pakiety, których ruszenie grozi bootloopem, utratą sieci albo blokadą ekranu. */
@@ -55,4 +66,5 @@ interface OemPlatform {
     fun describe(props: Map<String, String>): RomInfo
 }
 
-val OemPlatform?.canModify: Boolean get() = this?.support == SupportLevel.FULL
+/** Nierozpoznany system traktujemy jak [SupportLevel.READ_ONLY]. */
+val OemPlatform?.supportLevel: SupportLevel get() = this?.support ?: SupportLevel.READ_ONLY

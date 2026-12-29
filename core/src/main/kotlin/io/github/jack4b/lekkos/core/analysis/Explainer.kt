@@ -11,14 +11,16 @@ class Explainer(lang: Lang) {
     private val texts = Texts(lang)
     private val lang = lang
 
-    fun explain(item: PackageAudit): String {
+    /** Bez [canChange] zostają same pomiary: nie radzimy zamrażać tam, gdzie aplikacja tego nie robi. */
+    fun explain(item: PackageAudit, canChange: Boolean = true): String {
         val facts = facts(item)
         val measured = when {
             item.pkg.state != PackageState.ENABLED -> texts.t("Nie działa", "Not running")
             facts.isEmpty() -> texts.t("Nie widać aktywności w tle", "No background activity seen")
             else -> facts.joinToString(", ")
         }
-        return "$measured; ${advice(item)}."
+        val silent = !canChange && item.protection == null && item.pkg.state == PackageState.ENABLED
+        return if (silent) "$measured." else "$measured; ${advice(item)}."
     }
 
     fun facts(item: PackageAudit): List<String> = buildList {

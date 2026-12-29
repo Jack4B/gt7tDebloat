@@ -6,6 +6,7 @@ import io.github.jack4b.lekkos.core.model.PackageName
 import io.github.jack4b.lekkos.core.model.PackageState
 import io.github.jack4b.lekkos.core.model.Risk
 import io.github.jack4b.lekkos.core.platform.PlatformRegistry
+import io.github.jack4b.lekkos.core.platform.SupportLevel
 import io.github.jack4b.lekkos.core.session.ActionType
 import kotlinx.serialization.Serializable
 
@@ -38,8 +39,11 @@ enum class ProtectionReason {
     /** Nieznany pakiet systemowy: wolno go zamrozić na próbę, ale nie odinstalować. */
     UNKNOWN_FREEZE_ONLY,
 
-    /** Nierozpoznany albo dopiero dodawany system: brak listy czerwonych linii, więc tylko odczyt i przywracanie. */
+    /** Nierozpoznany albo niesprawdzony system: tylko odczyt i przywracanie. */
     UNSUPPORTED_PLATFORM,
+
+    /** Świeżo dodany system: na razie wolno zamrażać tylko pozycje bezpieczne. */
+    TRIAL_PLATFORM,
 
     NOT_FOUND,
 }
@@ -51,7 +55,7 @@ sealed interface GuardDecision {
 
 /** Fakty zależne od telefonu, zbierane tuż przed wykonaniem operacji. */
 data class GuardContext(
-    val platformSupported: Boolean,
+    val support: SupportLevel,
     val selfPackages: Set<PackageName>,
     val activeRoles: Set<PackageName>,
     val userProtected: Set<PackageName>,
@@ -71,6 +75,7 @@ object BootloopGuard {
         pkg.sharesCoreUid && entry == null -> ProtectionReason.CORE_UID
         pkg.name in context.activeRoles -> ProtectionReason.ACTIVE_ROLE
         pkg.name in context.userProtected -> ProtectionReason.USER_PROTECTED
+        context.support == SupportLevel.TRIAL && entry?.risk != Risk.SAFE -> ProtectionReason.TRIAL_PLATFORM
         else -> null
     }
 
@@ -83,9 +88,12 @@ object BootloopGuard {
         // Cofanie zmian nigdy nie jest blokowane, także na nieznanym systemie.
         if (!action.restrictive) return GuardDecision.Allowed
         if (pkg == null) return GuardDecision.Denied(ProtectionReason.NOT_FOUND)
-        if (!context.platformSupported) return GuardDecision.Denied(ProtectionReason.UNSUPPORTED_PLATFORM)
+        if (!context.support.canModify) return GuardDecision.Denied(ProtectionReason.UNSUPPORTED_PLATFORM)
         protection(pkg, entry, context)?.let { return GuardDecision.Denied(it) }
 
+        if (action == ActionType.UNINSTALL && !context.support.canUninstall) {
+            return GuardDecision.Denied(ProtectionReason.TRIAL_PLATFORM)
+        }
         if (action == ActionType.UNINSTALL && pkg.state != PackageState.NOT_INSTALLED) {
             // `install-existing` wymaga APK w partycji systemowej. Dla zwykłej aplikacji
             // `pm uninstall -k --user 0` usuwa APK bezpowrotnie.

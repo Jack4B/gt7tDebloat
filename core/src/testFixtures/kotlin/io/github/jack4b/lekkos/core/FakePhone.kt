@@ -35,6 +35,9 @@ class FakePhone : ShellRunner {
     /** Pakiety, których ColorOS 17 nie pozwala wyłączyć: komenda „przechodzi”, stan bez zmian. */
     val firmwareLocked = HashSet<String>()
     var permissionMonitoring = false
+
+    /** Android 17 według zgłoszeń z HyperOS 4: powłoka nie odinstaluje pakietu systemowego. */
+    var uninstallBlocked = false
     var dieAfterWrites = Int.MAX_VALUE
     var alarmDump = ""
 
@@ -95,6 +98,8 @@ class FakePhone : ShellRunner {
                 if (state(last) != PackageState.NOT_INSTALLED) apps.getValue(last).state = PackageState.ENABLED
                 "Package $last new state: enabled"
             }
+            line.startsWith("pm uninstall") && uninstallBlocked ->
+                ShellResult(1, "Failure [only root can delete system app for a particular user]", "")
             line.startsWith("pm uninstall") -> change(last) {
                 apps.getValue(last).state = PackageState.NOT_INSTALLED
                 "Success"
@@ -234,4 +239,5 @@ class FakeHost : HostFacts {
 }
 
 val oplusCatalog: Catalog by lazy { CatalogParser.parse(asset("oplus_packages.json")) }
-val fakeCatalogs = CatalogSource { id -> oplusCatalog.takeIf { it.platform == id } }
+val hyperOsCatalog: Catalog by lazy { CatalogParser.parse(asset("hyperos_packages.json")) }
+val fakeCatalogs = CatalogSource { id -> listOf(oplusCatalog, hyperOsCatalog).firstOrNull { it.platform == id } }

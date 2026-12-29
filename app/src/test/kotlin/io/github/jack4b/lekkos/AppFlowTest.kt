@@ -49,6 +49,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
+import org.robolectric.shadows.ShadowBuild
 
 /**
  * Cała aplikacja od kliknięcia do komendy: prawdziwy interfejs, nawigacja, baza Room i silnik.
@@ -242,6 +243,32 @@ class AppFlowTest {
     }
 
     @Test
+    fun `na xiaomi instrukcja pasuje do telefonu jeszcze przed skanem`() {
+        ShadowBuild.setManufacturer("Xiaomi")
+        phone = hyperOsPhone().apply { permissionMonitoring = true }
+        launch()
+        waitFor("Debugowanie USB (ustawienia bezpieczeństwa)", substring = true)
+        tap("Pokaż kroki")
+        waitFor("Włącz ustawienia bezpieczeństwa debugowania")
+        compose.onNode(hasText("ColorOS", substring = true)).assertDoesNotExist()
+        shot("30-xiaomi-konfiguracja")
+    }
+
+    @Test
+    fun `odmowa odinstalowania odsyla do zamrozenia`() {
+        phone.uninstallBlocked = true
+        launch()
+        scan()
+        openProfile("Minimalny")
+        tap("Usuń")
+        waitFor("Odinstaluj ", substring = true)
+        compose.onNode(hasText("Odinstaluj ", substring = true) and hasText("pakiet", substring = true) and hasClickAction()).performClick()
+        waitFor("Zamiast tego możesz je zamrozić.", substring = true)
+        assertTrue(phone.apps.values.none { it.state == PackageState.NOT_INSTALLED })
+        shot("31-odinstalowanie-zablokowane")
+    }
+
+    @Test
     fun `bez Shizuku nic sie nie uruchamia`() {
         shizuku.value = ShizukuState.NotRunning
         launch()
@@ -262,18 +289,18 @@ class AppFlowTest {
         launch()
         tap("Skanuj telefon")
         waitFor("HyperOS / MIUI: na razie tylko odczyt")
-        compose.onNode(hasText("Kondycja", substring = true)).assertDoesNotExist()
+        compose.onNode(hasText("Szybkie profile")).assertDoesNotExist()
         shot("25-hyperos-audyt")
-        compose.onAllNodes(hasScrollToNodeAction()).onFirst().performScrollToNode(hasText("Najbardziej aktywne w tle"))
+        compose.onAllNodes(hasScrollToNodeAction()).onFirst().performScrollToNode(hasText("Xiaomi Analytics", substring = true))
         shot("26-hyperos-audyt-dol")
 
         tap("Debloat")
-        waitFor("Aktywne w tle", substring = true)
-        compose.onNode(hasText("Zalecane", substring = true)).assertDoesNotExist()
+        waitFor("Xiaomi Analytics", substring = true)
+        compose.onNode(hasText("zamrozić", substring = true)).assertDoesNotExist()
         compose.onNode(hasContentDescription("Zaznacz", substring = true)).assertDoesNotExist()
         shot("27-hyperos-debloat")
-        compose.onNode(hasClickAction() and hasText("com.miui.analytics", substring = true)).performClick()
-        waitFor("na tym systemie LekkOS na razie tylko odczytuje", substring = true)
+        compose.onNode(hasClickAction() and hasText("Xiaomi Analytics", substring = true)).performClick()
+        waitFor("Zbiera dane o korzystaniu z telefonu", substring = true)
         compose.onNode(hasText("Zamroź") and hasClickAction()).assertDoesNotExist()
         shot("28-hyperos-szczegoly")
     }

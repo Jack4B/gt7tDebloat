@@ -10,6 +10,8 @@ object PlatformRegistry {
 
     fun byId(id: String?): OemPlatform? = all.firstOrNull { it.id == id }
 
+    fun byManufacturer(name: String): OemPlatform? = all.firstOrNull { name.lowercase() in it.manufacturers }
+
     /**
      * Suma czerwonych linii wszystkich platform. Świadomie nie pyta, na jakim telefonie działamy:
      * błąd w wykrywaniu systemu nie może poluzować ochrony.

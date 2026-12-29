@@ -1,12 +1,12 @@
 package io.github.jack4b.lekkos.core
 
 import io.github.jack4b.lekkos.core.catalog.CatalogParser
+import io.github.jack4b.lekkos.core.model.Risk
 import io.github.jack4b.lekkos.core.model.RomRegion
 import io.github.jack4b.lekkos.core.platform.HyperOsPlatform
 import io.github.jack4b.lekkos.core.platform.OplusPlatform
 import io.github.jack4b.lekkos.core.platform.PlatformRegistry
 import io.github.jack4b.lekkos.core.platform.RomInfo
-import io.github.jack4b.lekkos.core.platform.canModify
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
@@ -35,13 +35,37 @@ class PlatformContractTest {
 
     @Test
     fun `sprzatac wolno dopiero z baza i czerwonymi liniami`() {
-        PlatformRegistry.all.filter { it.canModify }.forEach { platform ->
+        PlatformRegistry.all.filter { it.catalogAsset != null || it.support.canModify }.forEach { platform ->
             assertNotNull("${platform.id}: brak bazy", platform.catalogAsset)
             assertNotNull("${platform.id}: brak instrukcji odblokowania", platform.unlockHint)
             assertTrue("${platform.id}: za krótka lista", platform.criticalRules.exactNames.size >= 10)
             assertTrue("${platform.id}: brak launchera", platform.criticalRules.exactNames.any { "launcher" in it || it.endsWith(".home") })
             assertTrue("${platform.id}: brak pakietów ART", platform.artPackages.isNotEmpty())
         }
+    }
+
+    @Test
+    fun `baza hyperos wyjasnia kazda czerwona linie`() {
+        // Rdzeń „miui” to nazwa zasobów, a nie aplikacja, więc nie ma czego opisywać.
+        val described = hyperOsCatalog.packages.filter { it.risk == Risk.PROTECTED }.map { it.id.value }
+        assertEquals(emptySet<String>(), HyperOsPlatform.criticalRules.exactNames - described.toSet() - "miui")
+    }
+
+    @Test
+    fun `czerwone linie hyperos`() {
+        listOf(
+            "com.miui.securitycenter", "com.miui.home", "com.lbe.security.miui", "com.xiaomi.finddevice", "com.android.updater",
+            "com.miui.systemui.carriers.overlay", "com.android.wifi.resources.xiaomi", "com.android.phone.overlay.miui",
+            "com.android.server.telecom.overlay.miui", "android.miui.overlay.telephony", "com.miui.core.internal.services",
+            "com.android.networkstack.tethering.inprocess",
+        ).forEach { assertTrue(it, PlatformRegistry.isCriticalAnywhere(pkg(it))) }
+    }
+
+    @Test
+    fun `instrukcje przed skanem dobiera producent`() {
+        assertEquals(HyperOsPlatform, PlatformRegistry.byManufacturer("Xiaomi"))
+        assertEquals(OplusPlatform, PlatformRegistry.byManufacturer("OnePlus"))
+        assertNull(PlatformRegistry.byManufacturer("samsung"))
     }
 
     @Test

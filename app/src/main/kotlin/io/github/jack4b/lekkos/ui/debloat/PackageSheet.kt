@@ -54,6 +54,7 @@ fun PackageSheet(
     item: PackageAudit,
     entry: CatalogEntry?,
     canChange: Boolean,
+    canUninstall: Boolean,
     loadDetails: suspend (PackageName) -> PackageDetails?,
     onAction: (ActionType) -> Unit,
     onProtect: (Boolean) -> Unit,
@@ -61,7 +62,7 @@ fun PackageSheet(
     onDismiss: () -> Unit,
 ) {
     AppSheet(onDismiss) {
-        PackageDetailsContent(item, entry, canChange, loadDetails, onAction, onProtect, onCopy)
+        PackageDetailsContent(item, entry, canChange, canUninstall, loadDetails, onAction, onProtect, onCopy)
     }
 }
 
@@ -70,6 +71,7 @@ fun PackageDetailsContent(
     item: PackageAudit,
     entry: CatalogEntry?,
     canChange: Boolean,
+    canUninstall: Boolean,
     loadDetails: suspend (PackageName) -> PackageDetails?,
     onAction: (ActionType) -> Unit,
     onProtect: (Boolean) -> Unit,
@@ -132,7 +134,7 @@ fun PackageDetailsContent(
             }
             if (item.protection == null && canChange) CommandPreview(item)
         }
-        Actions(item, canChange, onAction, onProtect)
+        Actions(item, canChange, canUninstall, onAction, onProtect)
     }
 }
 
@@ -223,7 +225,13 @@ private fun CommandPreview(item: PackageAudit) {
 }
 
 @Composable
-private fun Actions(item: PackageAudit, canChange: Boolean, onAction: (ActionType) -> Unit, onProtect: (Boolean) -> Unit) {
+private fun Actions(
+    item: PackageAudit,
+    canChange: Boolean,
+    canUninstall: Boolean,
+    onAction: (ActionType) -> Unit,
+    onProtect: (Boolean) -> Unit,
+) {
     val haptics = LocalHapticFeedback.current
     val run: (ActionType) -> Unit = {
         haptics.performHapticFeedback(HapticFeedbackType.Confirm)
@@ -253,7 +261,7 @@ private fun Actions(item: PackageAudit, canChange: Boolean, onAction: (ActionTyp
                         Text(texts.action(background))
                     }
                 }
-                if (item.pkg.system && item.known) {
+                if (canUninstall && item.pkg.system && item.known) {
                     OutlinedButton(onClick = { run(ActionType.UNINSTALL) }, modifier = Modifier.weight(1f).heightIn(min = 48.dp)) {
                         Text(texts.action(ActionType.UNINSTALL))
                     }

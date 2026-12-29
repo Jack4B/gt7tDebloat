@@ -6,6 +6,8 @@ import io.github.jack4b.lekkos.core.analysis.Explainer
 import io.github.jack4b.lekkos.core.analysis.PackageAudit
 import io.github.jack4b.lekkos.core.analysis.PackageFilter
 import io.github.jack4b.lekkos.core.model.PackageState
+import io.github.jack4b.lekkos.core.platform.PlatformRegistry
+import io.github.jack4b.lekkos.core.platform.supportLevel
 import io.github.jack4b.lekkos.core.model.RomRegion
 import io.github.jack4b.lekkos.core.session.SessionRecord
 import java.time.Instant
@@ -60,6 +62,7 @@ class ReportRenderer(private val lang: Lang, private val zone: ZoneId = ZoneId.s
     private fun blocks(bundle: ReportBundle): List<Block> = buildList {
         val audit = bundle.audit
         val device = audit.device
+        val canChange = PlatformRegistry.byId(device.platformId).supportLevel.canModify
         add(Block.Title(texts.t("Raport LekkOS", "LekkOS report") + ": ${device.displayName}"))
         add(Block.Text(texts.t("Wygenerowano", "Generated") + " ${format(bundle.generatedAt)}"))
         add(
@@ -121,13 +124,13 @@ class ReportRenderer(private val lang: Lang, private val zone: ZoneId = ZoneId.s
             val busiest = audit.packages.filter(PackageFilter.BACKGROUND::matches).sortedByDescending { it.impact }.take(TOP_UNRATED)
             if (busiest.isNotEmpty()) {
                 add(Block.Heading(texts.t("Najbardziej aktywne w tle", "Most active in the background")))
-                add(packageTable(busiest))
+                add(packageTable(busiest, canChange))
             }
         }
         val active = audit.packages.filter { it.isActiveBloat }.sortedByDescending { it.impact }
         if (active.isNotEmpty()) {
             add(Block.Heading(texts.t("Aktywne zbędne pakiety", "Active bloatware")))
-            add(packageTable(active))
+            add(packageTable(active, canChange))
         }
         val inactive = audit.packages
             .filter { it.known && it.pkg.state != PackageState.ENABLED }
@@ -208,13 +211,13 @@ class ReportRenderer(private val lang: Lang, private val zone: ZoneId = ZoneId.s
         )
     }
 
-    private fun packageTable(items: List<PackageAudit>) = Block.Table(
+    private fun packageTable(items: List<PackageAudit>, canChange: Boolean) = Block.Table(
         listOf(
             texts.t("Aplikacja", "App"), texts.t("Pakiet", "Package"), texts.t("Kategoria", "Category"),
             texts.t("Ryzyko", "Risk"), texts.t("Wpływ", "Impact"), texts.t("Wyjaśnienie", "Explanation"),
         ),
         items.map {
-            listOf(it.label, it.name.value, texts.category(it.category), texts.risk(it.risk), "${it.impact}", explainer.explain(it))
+            listOf(it.label, it.name.value, texts.category(it.category), texts.risk(it.risk), "${it.impact}", explainer.explain(it, canChange))
         },
     )
 

@@ -95,5 +95,7 @@ internal object AndroidCore {
         "android.autoinstalls.config.oppo",
         "android.autoinstalls.config.oneplus",
         "android.autoinstalls.config.realme",
+        "android.autoinstalls.config.Xiaomi.model",
+        "android.autoinstalls.config.Xiaomi.qssi",
     )
 }

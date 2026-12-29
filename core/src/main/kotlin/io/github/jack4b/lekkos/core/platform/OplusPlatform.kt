@@ -8,6 +8,7 @@ object OplusPlatform : OemPlatform {
     override val id = "oplus"
     override val displayName = "ColorOS / realme UI / OxygenOS"
     override val support = SupportLevel.FULL
+    override val manufacturers = setOf("oppo", "realme", "oneplus")
     override val catalogAsset = "oplus_packages.json"
     override val unlockHint = ShellUnlockHint.OPLUS_PERMISSION_MONITORING
 

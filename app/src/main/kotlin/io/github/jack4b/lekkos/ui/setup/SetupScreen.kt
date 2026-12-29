@@ -58,14 +58,14 @@ fun SetupScreen(
             }
             item { Step(1, installed, R.string.setup_step_install, R.string.setup_step_install_body) }
             item {
-                Step(2, running, R.string.setup_step_developer, R.string.setup_step_developer_body) {
+                Step(2, running, R.string.setup_step_developer, unlock.developer) {
                     FilledTonalButton(onClick = { context.openDeveloperOptions() }) {
                         Text(stringResource(R.string.setup_open_developer))
                     }
                 }
             }
             item {
-                Step(3, running, R.string.setup_step_start, R.string.setup_step_start_body) {
+                Step(3, running, R.string.setup_step_start, unlock.start) {
                     if (installed) {
                         FilledTonalButton(onClick = { context.openShizuku() }) { Text(stringResource(R.string.setup_open_shizuku)) }
                     }
